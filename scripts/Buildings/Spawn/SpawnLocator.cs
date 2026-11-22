@@ -31,18 +31,23 @@ public static partial class SpawnLocator
             if(intersections.Count == 0)
             {
                 Vector2I mapCoords = groundLayer.LocalToMap(currentTestPos);
-                TileData tileData = groundLayer.GetCellTileData(mapCoords);
-                if (tileData != null && tileData.GetCustomData("is_walkable").AsBool())
+                int srcId = groundLayer.GetCellSourceId(mapCoords);
+                if (srcId == 6 || srcId == 7)
                 {
-                    if (i == 0)
+                    TileData tileData = groundLayer.GetCellTileData(mapCoords);
+                    
+                    if (tileData != null && tileData.GetCustomData("is_walkable").AsBool())
                     {
-                        GD.Print($"[SpawnLocator] Domyślny punkt {preferredSpawnPoint} był od razu wolny.");
+                        if (i == 0)
+                        {
+                            GD.Print($"[SpawnLocator] Domyślny punkt {preferredSpawnPoint} był od razu wolny.");
+                        }
+                        else
+                        {
+                            GD.Print($"[SpawnLocator] Zajęte! Znaleziono wolne miejsce w {currentTestPos} po {i} przesunięciach na spirali.");
+                        }
+                        return currentTestPos;   
                     }
-                    else
-                    {
-                        GD.Print($"[SpawnLocator] Zajęte! Znaleziono wolne miejsce w {currentTestPos} po {i} przesunięciach na spirali.");
-                    }
-                    return currentTestPos;   
                 }
             }
             if(x == y || (x < 0 && x == -y) || (x > 0 && x == 1 - y))

@@ -76,6 +76,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
 
     public override void _PhysicsProcess(double delta)
     {
+        if (!Multiplayer.IsServer()) return;
         if (_isDead || GridManager == null) return;
 
         bool targetSwitched = ResolveCurrentTarget();
@@ -193,6 +194,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
 
     public virtual async void TakeDamage(int amount, Node2D attacker = null)
     {
+        if (!Multiplayer.IsServer()) return;
         if (_isDead) return;
 
         _currentHealth -= amount;

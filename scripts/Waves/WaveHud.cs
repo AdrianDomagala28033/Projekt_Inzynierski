@@ -6,6 +6,7 @@ public partial class WaveHud : Label
 
     public override void _Ready()
     {
+        GD.Print($"WaveHud Manager: {Manager}");
         if (Manager == null)
         {
             Manager = GetTree().GetFirstNodeInGroup("WaveManager") as WaveManager;

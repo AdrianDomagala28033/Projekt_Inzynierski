@@ -23,6 +23,16 @@ public partial class AiGridManager : Node
     private bool _isTestMode = false;
     private bool[,] _testObstacles;
 
+    public override void _Ready()
+    {
+        _worldMap = GetTree().CurrentScene?.GetNodeOrNull<WorldMap>("WorldMap");
+        if(_worldMap != null && !IsInitialized)
+            Initialize(_worldMap);
+        else if(_worldMap == null)
+            GD.PushWarning("[AI] AiGridManager nie znalazł węzła WorldMap w scenie!");
+    }
+
+
     public override void _EnterTree()
     {
         AddToGroup("GridManager");

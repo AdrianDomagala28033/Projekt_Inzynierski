@@ -29,6 +29,10 @@ public partial class WaveManager : Node
     [ExportGroup("Enemies & Spawn Points")]
     [Export] public Godot.Collections.Array<EnemyConfig> EnemyPool = new();
     [Export] public Node2D[] SpawnPoints;
+    [Export] public Node EnemiesContainer;
+    [Export] public TileMapLayer GroundLayer;
+    [Export] public Node2D MapCenter;
+    [Export] public float SpawnRadius = 450f;
 
     public int CurrentWave { get; private set; } = 0;
     public bool IsSpawningWave { get; private set; } = false;
@@ -36,11 +40,12 @@ public partial class WaveManager : Node
     private float _waveCountdownTimer = 0f;
     private float _spawnTimer = 0f;
     private Queue<EnemyConfig> _spawnQueue = new Queue<EnemyConfig>();
+    private Vector2 _currentWaveSpawnOrigin;
 
     public override void _Ready()
     {
         AddToGroup("WaveManager");
-
+        
         if (SpawnPoints == null || SpawnPoints.Length == 0)
         {
             var groupNodes = GetTree().GetNodesInGroup("EnemySpawn");
@@ -56,6 +61,7 @@ public partial class WaveManager : Node
     public override void _Process(double delta)
     {
         if (!AutoStart) return;
+        if(!Multiplayer.IsServer()) return;
 
         if (IsSpawningWave)
         {
@@ -64,7 +70,7 @@ public partial class WaveManager : Node
         else
         {
             _waveCountdownTimer -= (float)delta;
-            EmitSignal(SignalName.CountdownUpdated, CurrentWave + 1, Mathf.Max(0f, _waveCountdownTimer));
+            Rpc(MethodName.RpcSyncCountdown, CurrentWave + 1, Mathf.Max(0f, _waveCountdownTimer));
 
             if (_waveCountdownTimer <= 0f)
             {
@@ -78,6 +84,9 @@ public partial class WaveManager : Node
         CurrentWave++;
         List<EnemyConfig> waveUnits = GenerateWaveComposition(CurrentWave);
 
+        PhysicsDirectSpaceState2D spaceState2D = GetViewport().FindWorld2D().DirectSpaceState;
+        _currentWaveSpawnOrigin = SpawnLocator.GetFreeSpot(MapCenter.GlobalPosition, spaceState2D, new Vector2(14, 14), GroundLayer);
+
         _spawnQueue.Clear();
         foreach (var unit in waveUnits)
         {
@@ -88,7 +97,7 @@ public partial class WaveManager : Node
         _spawnTimer = 0f;
 
         GD.Print($"[WaveManager] Start Fali {CurrentWave}! Liczba przeciwników: {_spawnQueue.Count}");
-        EmitSignal(SignalName.WaveStarted, CurrentWave, _spawnQueue.Count);
+        Rpc(MethodName.RpcSyncWaveStarted, CurrentWave, _spawnQueue.Count);
     }
 
     private void ProcessWaveSpawning(float delta)
@@ -107,7 +116,7 @@ public partial class WaveManager : Node
             {
                 IsSpawningWave = false;
                 _waveCountdownTimer = TimeBetweenWaves;
-                EmitSignal(SignalName.WaveSpawningFinished, CurrentWave);
+                Rpc(MethodName.RpcSyncWaveEnded, CurrentWave);
             }
         }
     }
@@ -115,20 +124,22 @@ public partial class WaveManager : Node
     private void SpawnSingleEnemy(EnemyConfig config)
 {
     if (config == null || config.EnemyScene == null) return;
-
-    if (SpawnPoints == null || SpawnPoints.Length == 0)
+    if(GroundLayer == null || EnemiesContainer == null)
     {
-        GD.PushWarning("[WaveManager] Brak punktów spawnu! Dodaj Marker2D do grupy 'EnemySpawn'.");
+        GD.PushWarning();
         return;
     }
 
-    Node2D chosenSpawn = SpawnPoints[GD.RandRange(0, SpawnPoints.Length - 1)];
+    float angle = (float)GD.RandRange(0, Mathf.Tau);
+    Vector2 preferredPos = MapCenter.GlobalPosition + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * SpawnRadius;
+
+    
+
     Node2D enemyInstance = config.EnemyScene.Instantiate<Node2D>();
 
-    enemyInstance.GlobalPosition = chosenSpawn.GlobalPosition;
+    enemyInstance.GlobalPosition = _currentWaveSpawnOrigin + new Vector2((float)GD.RandRange(-12, 12), (float)GD.RandRange(-12, 12));
 
-    Node parentContainer = GetTree().CurrentScene;
-    parentContainer.AddChild(enemyInstance);
+    EnemiesContainer.AddChild(enemyInstance, forceReadableName: true);
 
     EmitSignal(SignalName.EnemySpawned, enemyInstance);
 }
@@ -229,5 +240,20 @@ public partial class WaveManager : Node
             int j = GD.RandRange(0, i);
             (list[i], list[j]) = (list[j], list[i]);
         }
+    }
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Unreliable)]
+    public void RpcSyncCountdown(int nextWaveNumber, float timeRemaining)
+    {
+        EmitSignal(SignalName.CountdownUpdated, nextWaveNumber, timeRemaining);
+    }
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+    public void RpcSyncWaveStarted(int waveNumber, int totalEnemies)
+    {
+        EmitSignal(SignalName.WaveStarted, waveNumber, totalEnemies);
+    }
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+    public void RpcSyncWaveEnded(int waveNumber)
+    {
+        EmitSignal(SignalName.WaveSpawningFinished, waveNumber);
     }
 }

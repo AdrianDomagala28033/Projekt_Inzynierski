@@ -143,7 +143,7 @@ _data = {
 &"walk_up": SubResource("Animation_5gtgg")
 }
 
-[node name="CharacterBody2D" type="CharacterBody2D" unique_id=1490481388 node_paths=PackedStringArray("playerName", "backpack")]
+[node name="CharacterBody2D" type="CharacterBody2D" unique_id=1490481388 node_paths=PackedStringArray("playerName", "backpack") groups=["Player"]]
 y_sort_enabled = true
 script = ExtResource("1_gmlin")
 playerName = NodePath("Label")

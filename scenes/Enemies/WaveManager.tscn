@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://l7yf8fqrk3x7"]
+
+[ext_resource type="Script" uid="uid://bmrtbwmjawp8u" path="res://scripts/Waves/WaveManager.cs" id="1_kumcq"]
+[ext_resource type="Script" uid="uid://culnirg0sur72" path="res://scripts/Waves/EnemyConfig.cs" id="2_u0hkg"]
+[ext_resource type="Resource" uid="uid://dnc307dl7at0s" path="res://resources/enemies/Melee/cowling_red.tres" id="3_vuttv"]
+[ext_resource type="Resource" uid="uid://e07x86wa5e8b" path="res://resources/enemies/Melee/cowling_violet.tres" id="4_4eqsw"]
+[ext_resource type="Resource" uid="uid://b67v2xlxcoa76" path="res://resources/enemies/Melee/goblin_maceman.tres" id="5_clm3s"]
+[ext_resource type="Resource" uid="uid://d4k5h3dbxmy4y" path="res://resources/enemies/Melee/goblin_spearman.tres" id="6_juk1x"]
+[ext_resource type="Resource" uid="uid://cj6dpexqhojot" path="res://resources/enemies/Melee/goblin_thief.tres" id="7_mxcqw"]
+[ext_resource type="Resource" uid="uid://ry5fce06sx84" path="res://resources/enemies/Melee/orc_chief.tres" id="8_nbh4p"]
+[ext_resource type="Resource" uid="uid://d1ahtfns38lyr" path="res://resources/enemies/Melee/orc_grunt.tres" id="9_2h3m5"]
+[ext_resource type="Resource" uid="uid://b53fs70qpj203" path="res://resources/enemies/Melee/orc_peon.tres" id="10_gi3mo"]
+[ext_resource type="Resource" uid="uid://ymvhq4qq7h73" path="res://resources/enemies/Melee/skeleton_swordman.tres" id="11_abt3f"]
+[ext_resource type="Resource" uid="uid://vi2gmciudy2s" path="res://resources/enemies/Ranged/cowling_mage_red.tres" id="12_ryiut"]
+[ext_resource type="Resource" uid="uid://cd8bsoix0fw1g" path="res://resources/enemies/Ranged/cowling_mage_violet.tres" id="13_h7l5s"]
+[ext_resource type="Resource" uid="uid://c07gn6bmusvou" path="res://resources/enemies/Ranged/goblin_archer.tres" id="14_yeeg1"]
+[ext_resource type="Resource" uid="uid://bugjf47qh5v2k" path="res://resources/enemies/Ranged/orc_archer.tres" id="15_c4aoo"]
+[ext_resource type="Resource" uid="uid://dy27wgjdmjyl2" path="res://resources/enemies/Ranged/skeleton_bowman.tres" id="16_oy6js"]
+[ext_resource type="Resource" uid="uid://dwxa2al5dxo5f" path="res://resources/enemies/Ranged/skeleton_mage.tres" id="17_eowdc"]
+[ext_resource type="Resource" uid="uid://bmjqfcbyr32y7" path="res://resources/enemies/Special/angel_dark.tres" id="18_qcj8j"]
+[ext_resource type="Resource" uid="uid://brntvc43p14q" path="res://resources/enemies/Special/angel_white.tres" id="19_bpe2t"]
+[ext_resource type="Resource" uid="uid://cnl7s38egs7ln" path="res://resources/enemies/Special/kamikaze_mushroom.tres" id="20_453ha"]
+[ext_resource type="Resource" uid="uid://bm0oemvnmjceh" path="res://resources/enemies/Special/slime_big_blue.tres" id="21_mmmcs"]
+[ext_resource type="Resource" uid="uid://ceyxx2eemvgan" path="res://resources/enemies/Special/slime_big_green.tres" id="22_60q44"]
+[ext_resource type="Resource" uid="uid://d1w0u4s8yr5s2" path="res://resources/enemies/Special/slime_big_pink.tres" id="23_ljqf3"]
+[ext_resource type="Resource" uid="uid://fnu3l5xhamr8" path="res://resources/enemies/Special/slime_big_red.tres" id="24_ap2ko"]
+[ext_resource type="Resource" uid="uid://cbwho7t8pfpsf" path="res://resources/enemies/Special/slime_big_yellow.tres" id="25_in2dp"]
+
+[node name="WaveManager" type="Node2D" unique_id=1176787801 node_paths=PackedStringArray("SpawnPoints", "EnemiesContainer")]
+script = ExtResource("1_kumcq")
+EnemyPool = Array[ExtResource("2_u0hkg")]([ExtResource("3_vuttv"), ExtResource("4_4eqsw"), ExtResource("5_clm3s"), ExtResource("6_juk1x"), ExtResource("7_mxcqw"), ExtResource("8_nbh4p"), ExtResource("9_2h3m5"), ExtResource("10_gi3mo"), ExtResource("11_abt3f"), ExtResource("12_ryiut"), ExtResource("13_h7l5s"), ExtResource("14_yeeg1"), ExtResource("15_c4aoo"), ExtResource("16_oy6js"), ExtResource("17_eowdc"), ExtResource("18_qcj8j"), ExtResource("19_bpe2t"), ExtResource("20_453ha"), ExtResource("21_mmmcs"), ExtResource("22_60q44"), ExtResource("23_ljqf3"), ExtResource("24_ap2ko"), ExtResource("25_in2dp")])
+SpawnPoints = []
+EnemiesContainer = NodePath("EnemiesContainer")
+SpawnRadius = 250.0
+
+[node name="EnemiesContainer" type="Node2D" parent="." unique_id=1381082472]
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=477261421]
+spawn_path = NodePath("../EnemiesContainer")

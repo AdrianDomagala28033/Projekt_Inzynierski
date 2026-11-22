@@ -167,6 +167,11 @@ public partial class WorldMap : Node2D
 	private void GenerateResources()
 	{
 		bool[,] occupied = new bool[worldWidth, worldHeight];
+
+		var gridManager = GetTree().GetFirstNodeInGroup("GridManager") as AiGridManager;
+		if(gridManager != null && !gridManager.IsInitialized)
+			gridManager.Initialize(this);
+
 		FastNoiseLite biomeNoise = new FastNoiseLite();
 		biomeNoise.NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth;
 		biomeNoise.Frequency = 0.02f;
@@ -193,7 +198,10 @@ public partial class WorldMap : Node2D
 								for (int i = x; i <= x+1; i++)
 									for (int j = y; j <= y+1; j++)
 										if(i < worldWidth && j < worldHeight)
+										{
 											occupied[i,j] = true;
+											gridManager?.BlockCell(new Vector2I(i, j));
+										}
 							}
 							
 						}
@@ -211,8 +219,10 @@ public partial class WorldMap : Node2D
 								for (int i = x; i <= x+1; i++)
 									for (int j = y; j <= y+1; j++)
 										if(i < worldWidth && j < worldHeight)
+										{
 											occupied[i,j] = true;
-								
+											gridManager?.BlockCell(new Vector2I(i, j));
+										}
 							}
 							
 						}
