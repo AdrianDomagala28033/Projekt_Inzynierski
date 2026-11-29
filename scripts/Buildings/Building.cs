@@ -69,6 +69,7 @@ public partial class Building : StaticBody2D, IDamageable
 
     public virtual void TakeDamage(int amount, Node2D attacker = null)
     {
+        if (!Multiplayer.IsServer()) return;
         CurrentHealth -= amount;
         GD.Print($"[{Name}] Otrzymał {amount} obrażeń. Zostało: {CurrentHealth}/{MaxHealth} HP.");
 
@@ -85,6 +86,7 @@ public partial class Building : StaticBody2D, IDamageable
 
     protected virtual void Die()
     {
+        if (!Multiplayer.IsServer()) return;
         GD.Print($"[{Name}] Zniszczony!");
         
         if (GridManager != null)

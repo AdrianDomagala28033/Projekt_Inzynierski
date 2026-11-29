@@ -119,6 +119,8 @@ public partial class Turret : Building
 
     public override void _Process(double delta)
     {
+        IsBuildingModeActive = Player.localPlayer.activeTool == Tool.Hammer;
+        if (!Multiplayer.IsServer()) return;
         UpdateTarget();
 
         if (_currentTarget != null)
@@ -127,7 +129,7 @@ public partial class Turret : Building
 
             if (_fireTimer >= FireRate)
             {
-                Shoot();
+                Rpc(MethodName.Shoot, _currentTarget.GetPath());
                 _fireTimer = 0;
             }
         }
@@ -140,7 +142,8 @@ public partial class Turret : Building
                 _archerSprite.Play("idle");
             }
         }
-        IsBuildingModeActive = Player.localPlayer.activeTool == Tool.Hammer;
+        if (_archerSprite != null && _archerSprite.Animation.ToString().StartsWith("attack"))
+            Rpc(MethodName.RpcPlayIdle);
     }
 
     private void UpdateTarget()
@@ -157,11 +160,13 @@ public partial class Turret : Building
         }
     }
 
-    private void Shoot()
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+    private void Shoot(NodePath targetPath)
     {
-        if (ProjectileScene == null || _currentTarget == null) return;
+        Node2D target = GetNodeOrNull<Node2D>(targetPath);
+        if (target == null || ProjectileScene == null) return;
 
-        UpdateArcherAnimation();
+        UpdateArcherAnimation(target.GlobalPosition);
 
         Node2D projectileInstance = ProjectileScene.Instantiate<Node2D>();
         GetTree().CurrentScene.AddChild(projectileInstance);
@@ -170,15 +175,15 @@ public partial class Turret : Building
 
         if (projectileInstance.HasMethod("Initialize"))
         {
-            projectileInstance.Call("Initialize", _currentTarget, Damage);
+            projectileInstance.Call("Initialize", target, Multiplayer.IsServer() ? Damage : 0);
         }
     }
 
-    private void UpdateArcherAnimation()
+    private void UpdateArcherAnimation(Vector2 targetPos)
     {
         if (_archerSprite == null) return;
 
-        Vector2 direction = _currentTarget.GlobalPosition - GlobalPosition;
+        Vector2 direction = targetPos - GlobalPosition;
 
         if (Mathf.Abs(direction.X) > Mathf.Abs(direction.Y))
         {
@@ -234,6 +239,14 @@ public partial class Turret : Building
                 DrawCircle(collisionShape.Position, circleShape.Radius, new Color(1, 0, 0, 0.15f));
                 DrawArc(collisionShape.Position, circleShape.Radius, 0, Mathf.Tau, 32, new Color(1, 0, 0, 0.4f), 1.0f);
             }
+        }
+    }
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+    private void RpcPlayIdle()
+    {
+        if (_archerSprite != null && _archerSprite.Animation.ToString().StartsWith("attack"))
+        {
+            _archerSprite.Play("idle");
         }
     }
 }

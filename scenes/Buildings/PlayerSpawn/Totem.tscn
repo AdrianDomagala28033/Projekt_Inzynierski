@@ -10,6 +10,11 @@ region = Rect2(8, 64, 32, 32)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bputu"]
 size = Vector2(17, 17)
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_vpyxr"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
 [node name="Totem" type="StaticBody2D" unique_id=900901452 groups=["Totem"]]
 z_index = 1
 y_sort_enabled = true
@@ -21,3 +26,6 @@ texture = SubResource("AtlasTexture_abukt")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1441834650]
 position = Vector2(-0.5, 5.5)
 shape = SubResource("RectangleShape2D_bputu")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=187131281]
+replication_config = SubResource("SceneReplicationConfig_vpyxr")

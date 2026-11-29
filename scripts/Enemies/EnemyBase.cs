@@ -33,6 +33,9 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
     protected string _currentFacing = "down";
     private Node2D _fallbackTarget;
 
+    private string _lastSyncedAnim = "";
+    private bool _lastSyncedFlip = false;
+
     public override void _Ready()
     {
         _animatedSprite = GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
@@ -80,7 +83,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
         if (_isDead || GridManager == null) return;
 
         bool targetSwitched = ResolveCurrentTarget();
-        if (TargetPlayer == null) return;
+        if (!GodotObject.IsInstanceValid(TargetPlayer)) return;
 
         if (targetSwitched)
         {
@@ -205,7 +208,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
             Velocity = Vector2.Zero; 
             
             if (_animatedSprite != null) 
-                _animatedSprite.Play("death");
+                SetSyncedAnimation("death", _animatedSprite != null && _animatedSprite.FlipH, true);
             
             await ToSignal(_animatedSprite, AnimatedSprite2D.SignalName.AnimationFinished);
             
@@ -217,7 +220,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
             _isHurt = true;
             
             if (_animatedSprite != null) 
-                _animatedSprite.Play("hurt_" + _currentFacing); 
+                SetSyncedAnimation("hurt_" + _currentFacing, _animatedSprite != null && _animatedSprite.FlipH, true);
                 
             await ToSignal(_animatedSprite, AnimatedSprite2D.SignalName.AnimationFinished);
             _isHurt = false;
@@ -279,4 +282,19 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
     }
 
     protected virtual void OnDeath(){}
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+    public void SyncAnimation(string animName, bool flipH)
+    {
+        if (_animatedSprite == null) return;
+        _animatedSprite.Play(animName);
+        _animatedSprite.FlipH = flipH;
+    }
+    protected void SetSyncedAnimation(string animName, bool flipH, bool force = false)
+    {
+        if (!force && animName == _lastSyncedAnim && flipH == _lastSyncedFlip) return;
+        _lastSyncedAnim = animName;
+        _lastSyncedFlip = flipH;
+        Rpc(MethodName.SyncAnimation, animName, flipH);
+    }
 }

@@ -522,6 +522,17 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_wj1xw"]
 radius = 3.1622777
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_dub8m"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:scale")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("AnimatedSprite2D:animation")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
 [node name="Goblin_Thief" type="CharacterBody2D" unique_id=1735774049]
 script = ExtResource("1_sfohg")
 AttackDamage = 8
@@ -537,3 +548,6 @@ animation = &"idle_down"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=472220297]
 position = Vector2(0, -4)
 shape = SubResource("CircleShape2D_wj1xw")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1421033546]
+replication_config = SubResource("SceneReplicationConfig_dub8m")

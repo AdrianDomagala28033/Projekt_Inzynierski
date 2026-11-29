@@ -456,6 +456,17 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_dgi2g"]
 radius = 2.0
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_dgi2g"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:scale")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("AnimatedSprite2D:animation")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
 [node name="Cowling_Violet" type="CharacterBody2D" unique_id=1506283344]
 script = ExtResource("2_dgi2g")
 
@@ -472,3 +483,6 @@ Speed = 75.0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=96863977]
 position = Vector2(0, -4)
 shape = SubResource("CircleShape2D_dgi2g")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=693010499]
+replication_config = SubResource("SceneReplicationConfig_dgi2g")

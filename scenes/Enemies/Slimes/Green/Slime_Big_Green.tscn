@@ -411,6 +411,17 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_usgnq"]
 radius = 4.1231055
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_qxrgr"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:scale")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("AnimatedSprite2D:animation")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
 [node name="Slime_Big_Green" type="CharacterBody2D" unique_id=828515073]
 script = ExtResource("1_bnb3m")
 NextSlimeScene = ExtResource("2_qxrgr")
@@ -427,3 +438,6 @@ animation = &"idle_side"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1798975370]
 position = Vector2(0, -5)
 shape = SubResource("CircleShape2D_usgnq")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=220098208]
+replication_config = SubResource("SceneReplicationConfig_qxrgr")

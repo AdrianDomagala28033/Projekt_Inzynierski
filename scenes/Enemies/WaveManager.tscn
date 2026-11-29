@@ -36,4 +36,5 @@ SpawnRadius = 250.0
 [node name="EnemiesContainer" type="Node2D" parent="." unique_id=1381082472]
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=477261421]
+_spawnable_scenes = PackedStringArray("uid://ccypriluk8g5x", "uid://dwlsiq6ry5med", "uid://pdaqrbk2cf1f", "uid://b461kevhhtodw", "uid://dgvojq3o1mq52", "uid://d4l8hmmbw5104", "uid://di1q1dr4aikhj", "uid://dt7ocplt4ll0q", "uid://dswaltijwnhwr", "uid://0ns7oupr58tf", "uid://b7e1pf1u14j7q", "uid://qvuapj3vlxac", "uid://delt6l8ep27ou", "uid://ce3udpdhmln8r", "uid://cldhwhhn7sy1b", "uid://gjso2hbxvyei", "uid://meoj3h7apown", "uid://rjh5hd1n5lpi", "uid://cq8epq4gjnk5", "uid://dcggmqdn25ng8", "uid://cegrg3al48ck8", "uid://bh7ylrw7rmrk1", "uid://bfjtc7rhrxuvp", "uid://b88jbfkkf1v6a", "uid://4ld0breohiw", "uid://bt237jyj5ywf0", "uid://d54jtnjoums8", "uid://b3eso2scsuix6", "uid://dxlvnetav5um", "uid://bjxc3irh44qt7", "uid://cdhe7p8aemacm", "uid://bigwbt7gk5n7t", "uid://dgk88v30aed3u")
 spawn_path = NodePath("../EnemiesContainer")
