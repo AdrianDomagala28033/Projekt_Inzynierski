@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://bk6twvpp1gwkl"]
+
+[ext_resource type="Texture2D" uid="uid://vtxxh2jml07d" path="res://assets/Kupione/Cute_Fantasy_Christmass/Decorations/Decor.png" id="2_mf5v0"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ajfgr"]
+atlas = ExtResource("2_mf5v0")
+region = Rect2(160, 84, 32, 28)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_kgtat"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ajfgr")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_sswam"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 0
+
+[node name="Cane1" type="Node2D" unique_id=1306324067]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1827067742]
+position = Vector2(0, -5)
+sprite_frames = SubResource("SpriteFrames_kgtat")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=533997818]
+replication_config = SubResource("SceneReplicationConfig_sswam")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=529585550]
+
+[node name="CollisionShape2D" type="CollisionPolygon2D" parent="StaticBody2D" unique_id=408669749]
+position = Vector2(-2.5, 0.5)
+polygon = PackedVector2Array(-11.5, 3.5, 10.5, 3.5, 15.5, -2.5, 15.5, -8.5, -6.5, -8.5, -11.5, -4.5)

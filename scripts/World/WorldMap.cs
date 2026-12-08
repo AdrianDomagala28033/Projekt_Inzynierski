@@ -52,10 +52,11 @@ public partial class WorldMap : Node2D
 	[Export] public PackedScene playerScene;
 
 	[ExportGroup("Noise Settings")]
-	[Export] public float biomeFrequency = 0.005f;
-	[Export] public float borderFrequency = 0.08f;
+	[Export] public float biomeFrequency = 0.025f;
+	[Export] public float borderFrequency = 0.04f;
 	[Export] public float detailFrequency = 0.07f;
 	[Export] public float clusterFrequency = 0.02f;
+	[Export] public int minBiomeTiles = 180;
 
 	[ExportGroup("Water Tile (TileSet)")]
 	[Export] public int waterSourceId = 5;
@@ -64,10 +65,12 @@ public partial class WorldMap : Node2D
 	[ExportGroup("Biome Resources (Prefabs)")]
 	[Export] public PackedScene[] forestTrees;
 	[Export] public PackedScene[] forestRocks;
+	[Export] public PackedScene[] desertRocks;
 	[Export] public PackedScene[] desertResources;
 	[Export] public PackedScene[] winterTrees;
-	[Export] public PackedScene[] winterRocks;
+	[Export] public PackedScene[] winterResources;
 	[Export] public PackedScene[] volcanicResources;
+	[Export] public PackedScene[] mushroomTrees;
 	[Export] public PackedScene[] mushroomResources;
 
 	protected Tiles[,] worldMap;
@@ -97,6 +100,8 @@ public partial class WorldMap : Node2D
 		var generators = CreateBiomeGenerators();
 
 		GenerateBiomeGrid();
+		RemoveSmallBiomePatches(minBiomeTiles);
+		RemoveSmallBiomePatches(minBiomeTiles);
 		DrawFlatGround(generators);
 
 		if (Multiplayer.IsServer())
@@ -148,8 +153,8 @@ public partial class WorldMap : Node2D
 		{
 			for (int y = 0; y < worldHeight; y++)
 			{
-				float jitterT = borderNoise.GetNoise2D(x, y) * 0.08f;
-				float jitterH = borderNoise.GetNoise2D(x + 500, y + 500) * 0.08f;
+				float jitterT = borderNoise.GetNoise2D(x, y) * 0.03f;
+				float jitterH = borderNoise.GetNoise2D(x + 500, y + 500) * 0.03f;
 
 				float temp = temperatureNoise.GetNoise2D(x, y) + jitterT;
 				float humid = humidityNoise.GetNoise2D(x, y) + jitterH;
@@ -169,6 +174,85 @@ public partial class WorldMap : Node2D
 			return humid < 0.0f ? BiomeType.Desert : BiomeType.Volcanic;
 
 		return humid > 0.25f ? BiomeType.Mushroom : BiomeType.Forest;
+	}
+
+	private void RemoveSmallBiomePatches(int minTiles)
+	{
+		bool[,] visited = new bool[worldWidth, worldHeight];
+		Vector2I[] dirs =
+		{
+			new Vector2I(1, 0),
+			new Vector2I(-1, 0),
+			new Vector2I(0, 1),
+			new Vector2I(0, -1)
+		};
+
+		for (int x = 0; x < worldWidth; x++)
+		{
+			for (int y = 0; y < worldHeight; y++)
+			{
+				if (visited[x, y])
+					continue;
+
+				BiomeType currentBiome = biomeMap[x, y];
+				var component = new List<Vector2I>();
+				var queue = new Queue<Vector2I>();
+				var neighborCounts = new Dictionary<BiomeType, int>();
+
+				visited[x, y] = true;
+				queue.Enqueue(new Vector2I(x, y));
+
+				while (queue.Count > 0)
+				{
+					Vector2I pos = queue.Dequeue();
+					component.Add(pos);
+
+					foreach (var dir in dirs)
+					{
+						int nx = pos.X + dir.X;
+						int ny = pos.Y + dir.Y;
+
+						if (nx < 0 || nx >= worldWidth || ny < 0 || ny >= worldHeight)
+							continue;
+
+						BiomeType neighborBiome = biomeMap[nx, ny];
+						if (neighborBiome == currentBiome)
+						{
+							if (!visited[nx, ny])
+							{
+								visited[nx, ny] = true;
+								queue.Enqueue(new Vector2I(nx, ny));
+							}
+						}
+						else
+						{
+							neighborCounts.TryGetValue(neighborBiome, out int count);
+							neighborCounts[neighborBiome] = count + 1;
+						}
+					}
+				}
+
+				if (component.Count < minTiles && neighborCounts.Count > 0)
+				{
+					BiomeType dominantNeighbor = currentBiome;
+					int maxCount = -1;
+
+					foreach (var kvp in neighborCounts)
+					{
+						if (kvp.Value > maxCount)
+						{
+							maxCount = kvp.Value;
+							dominantNeighbor = kvp.Key;
+						}
+					}
+
+					foreach (var cell in component)
+					{
+						biomeMap[cell.X, cell.Y] = dominantNeighbor;
+					}
+				}
+			}
+		}
 	}
 
 	private void DrawFlatGround(Dictionary<BiomeType, WorldMap> generators)
@@ -245,7 +329,6 @@ public partial class WorldMap : Node2D
 		if (pool == null || pool.Length == 0)
 			return false;
 
-		// Sprawdzamy, czy cały obszar obiektu (np. 2x2) mieści się na mapie, nie jest wodą i jest wolny
 		for (int i = x; i < x + footprintSize; i++)
 		{
 			for (int j = y; j < y + footprintSize; j++)
