@@ -1,245 +1,406 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using static Godot.FastNoiseLite;
 
 public enum Tiles
 {
-    grass = 0,
-    water = 1,
-    sand = 2,
-    road = 3,
-    cliff = 4,
-    ground = 5
+	grass = 0,
+	water = 1,
+	sand = 2,
+	road = 3,
+	cliff = 4,
+	ground = 5,
+	snow = 6,
+	volcanic = 7,
+	mushroom = 8
+}
+
+public enum BiomeType
+{
+	Forest,
+	Desert,
+	Winter,
+	Volcanic,
+	Mushroom
+}
+
+public struct TileSpec
+{
+	public int SourceId;
+	public Vector2I AtlasCoords;
+	public Tiles LogicalTile;
+
+	public TileSpec(int sourceId, Vector2I atlasCoords, Tiles logicalTile)
+	{
+		SourceId = sourceId;
+		AtlasCoords = atlasCoords;
+		LogicalTile = logicalTile;
+	}
 }
 
 public partial class WorldMap : Node2D
 {
-    [Export] public int worldWidth;
-    [Export] public int worldHeight;
-    [Export] public int brushSize = 5;
-    [Export] public TileMapLayer groundLayer;
-    [Export] public TileMapLayer resourcesLayer;
-    [Export] public Camera2D camera;
-    [Export] public PackedScene playerScene;
+	[ExportGroup("Map Dimensions")]
+	[Export] public int worldWidth = 200;
+	[Export] public int worldHeight = 200;
+	[Export] public int waterBorderSize = 8;
 
-	[Export] public PackedScene[] trees;
-	[Export] public PackedScene[] rocks;
+	[ExportGroup("Scene References")]
+	[Export] public TileMapLayer groundLayer;
+	[Export] public TileMapLayer resourcesLayer;
+	[Export] public Camera2D camera;
+	[Export] public PackedScene playerScene;
 
-    private Tiles[,] worldMap;
-    private FastNoiseLite noise;
-    private Random rng;
+	[ExportGroup("Noise Settings")]
+	[Export] public float biomeFrequency = 0.005f;
+	[Export] public float borderFrequency = 0.015f;
+	[Export] public float detailFrequency = 0.07f;
+	[Export] public float clusterFrequency = 0.02f;
+	[Export] public int minBiomeTiles = 600;
 
-    public override void _Ready()
-    {
-        var connectionManager = GetNode<ConnectionManager>("/root/ConnectionManager");
-        int globalSeed = connectionManager.GlobalMapSeed;
-        noise = new FastNoiseLite();
-        rng = new Random(globalSeed);
-        noise.NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth;
-        noise.Seed = globalSeed;
-        noise.Frequency = 0.05f;
+	[ExportGroup("Water Tile (TileSet)")]
+	[Export] public int waterSourceId = 5;
+	[Export] public Vector2I waterAtlasCoords = new Vector2I(1, 1);
+
+	[ExportGroup("Biome Resources (Prefabs)")]
+	[Export] public PackedScene[] forestTrees;
+	[Export] public PackedScene[] forestRocks;
+	[Export] public PackedScene[] desertRocks;
+	[Export] public PackedScene[] desertResources;
+	[Export] public PackedScene[] winterTrees;
+	[Export] public PackedScene[] winterResources;
+	[Export] public PackedScene[] volcanicResources;
+	[Export] public PackedScene[] mushroomTrees;
+	[Export] public PackedScene[] mushroomResources;
+
+	protected Tiles[,] worldMap;
+	protected BiomeType[,] biomeMap;
+	protected float[,] detailMap;
+
+	private FastNoiseLite temperatureNoise;
+	private FastNoiseLite humidityNoise;
+	private FastNoiseLite borderNoise;
+	private FastNoiseLite detailNoise;
+	private FastNoiseLite clusterNoise;
+	private Random rng;
+	private AiGridManager _gridManager;
+
+	public WorldMap() { }
+
+	public override void _Ready()
+	{
+		var connectionManager = GetNode<ConnectionManager>("/root/ConnectionManager");
+		int globalSeed = connectionManager.GlobalMapSeed;
+
+		InitNoise(globalSeed);
 
 		worldMap = new Tiles[worldWidth, worldHeight];
-		CleanMap();
-		GeneratePath((worldHeight*worldWidth)/2, new Vector2I((int)worldWidth/2, (int)worldHeight/2));
-		SmoothMap();
-		GenerateBeach();
-		if(Multiplayer.IsServer())
-			GenerateResources();
-		DrawGround();
+		biomeMap = new BiomeType[worldWidth, worldHeight];
+		detailMap = new float[worldWidth, worldHeight];
 
+		var generators = CreateBiomeGenerators();
+
+		GenerateBiomeGrid();
+		RemoveSmallBiomePatches(minBiomeTiles);
+		RemoveSmallBiomePatches(minBiomeTiles);
+		DrawFlatGround(generators);
+
+		if (Multiplayer.IsServer())
+		{
+			GenerateResources(generators);
+		}
+
+		foreach (var gen in generators.Values)
+		{
+			gen.Free();
+		}
 	}
-	
 
-    private void DrawGround()
-    {
-		int waterAtlasId = 5;
-		int sandAtlasId = 6;
-		int grassAtlasId = 7;
-        for (int x = 0; x < worldWidth; x++)
-        {
-            for (int y = 0; y < worldHeight; y++)
-            {
-                if(worldMap[x, y] == Tiles.grass)
-					groundLayer.SetCell(new Vector2I(x, y), grassAtlasId, new Vector2I(0, 0));
-                else if(worldMap[x, y] == Tiles.water)
-					groundLayer.SetCell(new Vector2I(x, y), waterAtlasId, new Vector2I(1, 1));
-                else if(worldMap[x, y] == Tiles.sand)
-				{
-					int offsetX = x % 2;
-                    int offsetY = y % 2;
-                    groundLayer.SetCell(new Vector2I(x, y), sandAtlasId, new Vector2I(offsetX, offsetY));
-				}
-            }
-        }
-    }
+	private void InitNoise(int seed)
+	{
+		rng = new Random(seed);
 
-    private void GeneratePath(int maxSteps, Vector2I position)
-    {
-        Vector2I direction = new Vector2I(0,1);
-        Vector2I[] directions = {new Vector2I(1,0), new Vector2I(-1,0), new Vector2I(0,1), new Vector2I(0, -1)};
-        for (int i = 0; i < maxSteps; i++)
-        {
-            for (int x = position.X-brushSize; x <= position.X+brushSize; x++)
-            {
-                for (int y = position.Y-brushSize; y <= position.Y+brushSize; y++)
-                {
-                    int dx = x - position.X;
-                    int dy = y - position.Y;
-                    if(x < worldWidth && x >= 0 && y < worldHeight && y >= 0)
-                        if((dx*dx) + (dy*dy) <= (brushSize*brushSize))
-                            worldMap[x, y] = 0;
-                }
-            }
-            float decision = rng.Next(0, 101);
-            if(decision <= 25)
-                direction = directions[rng.Next(0, directions.Length)];
-            if ((position + direction).X < worldWidth && (position + direction).Y < worldHeight && (position + direction).X >= 0 && (position + direction).Y >= 0)
-                position += direction;
-            else
-                direction = directions[rng.Next(0, directions.Length)];
-        }
-    }
+		temperatureNoise = CreateNoise(seed, biomeFrequency);
+		humidityNoise = CreateNoise(seed + 101, biomeFrequency);
+		borderNoise = CreateNoise(seed + 202, borderFrequency);
+		detailNoise = CreateNoise(seed + 303, detailFrequency);
+		clusterNoise = CreateNoise(rng.Next(), clusterFrequency);
+	}
 
-	public void CleanMap()
+	private FastNoiseLite CreateNoise(int seed, float frequency)
+	{
+		var noise = new FastNoiseLite();
+		noise.NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth;
+		noise.Seed = seed;
+		noise.Frequency = frequency;
+		return noise;
+	}
+
+	private Dictionary<BiomeType, WorldMap> CreateBiomeGenerators()
+	{
+		return new Dictionary<BiomeType, WorldMap>
+		{
+			{ BiomeType.Forest, new ForestGenerator() },
+			{ BiomeType.Desert, new DesertGenerator() },
+			{ BiomeType.Winter, new WinterGenerator() },
+			{ BiomeType.Volcanic, new VolcanicGenerator() },
+			{ BiomeType.Mushroom, new MushroomGenerator() }
+		};
+	}
+
+	private void GenerateBiomeGrid()
 	{
 		for (int x = 0; x < worldWidth; x++)
 		{
 			for (int y = 0; y < worldHeight; y++)
 			{
-				worldMap[x, y] = Tiles.water;
+				float jitterT = borderNoise.GetNoise2D(x, y) * 0.03f;
+				float jitterH = borderNoise.GetNoise2D(x + 500, y + 500) * 0.03f;
 
+				float temp = temperatureNoise.GetNoise2D(x, y) + jitterT;
+				float humid = humidityNoise.GetNoise2D(x, y) + jitterH;
+
+				biomeMap[x, y] = PickBiome(temp, humid);
+				detailMap[x, y] = detailNoise.GetNoise2D(x, y);
 			}
 		}
 	}
-	public void SmoothMap()
+
+	private BiomeType PickBiome(float temp, float humid)
 	{
-		Tiles[,] tempMap = (Tiles[,])worldMap.Clone();
-		for (int x = 1; x < worldWidth - 1; x++)
-		{
-			for(int y = 1; y < worldHeight - 1; y++)
-			{
-				int blocksAround = 0;
-				for (int i = x - 1; i <= x+1; i++)
-				{
-					for (int j = y-1; j <= y+1; j++)
-					{
-						if(tempMap[i,j] == Tiles.grass)
-							blocksAround++;
-					}
-				}
-				if(tempMap[x, y] == Tiles.water && blocksAround >= 3)
-					worldMap[x,y] = Tiles.grass;
-				if(tempMap[x, y] == Tiles.grass && blocksAround <3)
-					worldMap[x,y] = Tiles.water;
-			}
-		}
+		if (temp < -0.25f)
+			return BiomeType.Winter;
+
+		if (temp > 0.30f)
+			return humid < 0.0f ? BiomeType.Desert : BiomeType.Volcanic;
+
+		return humid > 0.25f ? BiomeType.Mushroom : BiomeType.Forest;
 	}
-	private void GenerateBeach()
+
+	private void RemoveSmallBiomePatches(int minTiles)
 	{
-		Tiles[,] tempMap = (Tiles[,])worldMap.Clone();
-		int beachBrushSize = 3;
-		for (int x = 1; x < worldWidth - 1; x++)
+		bool[,] visited = new bool[worldWidth, worldHeight];
+		Vector2I[] dirs =
 		{
-			for(int y = 1; y < worldHeight - 1; y++)
+			new Vector2I(1, 0),
+			new Vector2I(-1, 0),
+			new Vector2I(0, 1),
+			new Vector2I(0, -1)
+		};
+
+		for (int x = 0; x < worldWidth; x++)
+		{
+			for (int y = 0; y < worldHeight; y++)
 			{
-				if (tempMap[x,y] == Tiles.grass && (tempMap[x-1,y] == Tiles.water || tempMap[x+1,y] == Tiles.water || tempMap[x,y-1] == Tiles.water || tempMap[x,y+1] == Tiles.water))
+				if (visited[x, y])
+					continue;
+
+				BiomeType currentBiome = biomeMap[x, y];
+				var component = new List<Vector2I>();
+				var queue = new Queue<Vector2I>();
+				var neighborCounts = new Dictionary<BiomeType, int>();
+
+				visited[x, y] = true;
+				queue.Enqueue(new Vector2I(x, y));
+
+				while (queue.Count > 0)
 				{
-					for (int i = -beachBrushSize; i <= beachBrushSize; i++)
+					Vector2I pos = queue.Dequeue();
+					component.Add(pos);
+
+					foreach (var dir in dirs)
 					{
-						for (int j = -beachBrushSize; j <= beachBrushSize; j++)
+						int nx = pos.X + dir.X;
+						int ny = pos.Y + dir.Y;
+
+						if (nx < 0 || nx >= worldWidth || ny < 0 || ny >= worldHeight)
+							continue;
+
+						BiomeType neighborBiome = biomeMap[nx, ny];
+						if (neighborBiome == currentBiome)
 						{
-							int dx = x + i;
-							int dy = y + j;
-							if(dx < worldWidth && dx >= 0 && dy < worldHeight && dy >= 0)
-								if((i*i) + (j*j) <= (beachBrushSize*beachBrushSize))
-									if(tempMap[dx,dy] == Tiles.grass)
-										worldMap[dx, dy] = Tiles.sand;
+							if (!visited[nx, ny])
+							{
+								visited[nx, ny] = true;
+								queue.Enqueue(new Vector2I(nx, ny));
+							}
 						}
-						
+						else
+						{
+							neighborCounts.TryGetValue(neighborBiome, out int count);
+							neighborCounts[neighborBiome] = count + 1;
+						}
+					}
+				}
+
+				if (component.Count < minTiles && neighborCounts.Count > 0)
+				{
+					BiomeType dominantNeighbor = currentBiome;
+					int maxCount = -1;
+
+					foreach (var kvp in neighborCounts)
+					{
+						if (kvp.Value > maxCount)
+						{
+							maxCount = kvp.Value;
+							dominantNeighbor = kvp.Key;
+						}
+					}
+
+					foreach (var cell in component)
+					{
+						biomeMap[cell.X, cell.Y] = dominantNeighbor;
 					}
 				}
 			}
 		}
 	}
-	private void GenerateResources()
+
+	private void DrawFlatGround(Dictionary<BiomeType, WorldMap> generators)
+	{
+		groundLayer.Clear();
+
+		for (int x = 0; x < worldWidth; x++)
+		{
+			for (int y = 0; y < worldHeight; y++)
+			{
+				Vector2I pos = new Vector2I(x, y);
+
+				if (IsWaterBorder(x, y))
+				{
+					worldMap[x, y] = Tiles.water;
+					groundLayer.SetCell(pos, waterSourceId, waterAtlasCoords);
+					continue;
+				}
+
+				BiomeType biome = biomeMap[x, y];
+				TileSpec tile = generators[biome].GetFlatGroundTile(x, y, detailMap[x, y]);
+
+				worldMap[x, y] = tile.LogicalTile;
+				groundLayer.SetCell(pos, tile.SourceId, tile.AtlasCoords);
+			}
+		}
+	}
+
+	private bool IsWaterBorder(int x, int y)
+	{
+		return x < waterBorderSize ||
+			   x >= worldWidth - waterBorderSize ||
+			   y < waterBorderSize ||
+			   y >= worldHeight - waterBorderSize;
+	}
+
+	private void GenerateResources(Dictionary<BiomeType, WorldMap> generators)
 	{
 		bool[,] occupied = new bool[worldWidth, worldHeight];
 
-		var gridManager = GetTree().GetFirstNodeInGroup("GridManager") as AiGridManager;
-		if(gridManager != null && !gridManager.IsInitialized)
-			gridManager.Initialize(this);
+		_gridManager = GetTree().GetFirstNodeInGroup("GridManager") as AiGridManager;
+		if (_gridManager != null && !_gridManager.IsInitialized)
+			_gridManager.Initialize(this);
 
-		FastNoiseLite biomeNoise = new FastNoiseLite();
-		biomeNoise.NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth;
-		biomeNoise.Frequency = 0.02f;
-		biomeNoise.Seed = rng.Next();
+		Node resourcesContainer = GetNode("ResourcesManager/ResourcesContainer");
+		int centerX = worldWidth / 2;
+		int centerY = worldHeight / 2;
+
 		for (int x = 0; x < worldWidth; x++)
 		{
 			for (int y = 0; y < worldHeight; y++)
 			{
-				if(worldMap[x,y] == Tiles.water)
+				if (worldMap[x, y] == Tiles.water || occupied[x, y])
 					continue;
-				if(worldMap[x,y] == Tiles.grass)
-				{
-					float value = biomeNoise.GetNoise2D(x, y);
-					if(value > 0.2f)
-					{
-						int chance = rng.Next(1, 100);
-						if (chance <= 70)
-						{
-							if (!occupied[x, y])
-							{
-								var instance = trees[0].Instantiate<Node2D>();
-								instance.Position = resourcesLayer.MapToLocal(new Vector2I(x, y));
-								GetNode("ResourcesManager/ResourcesContainer").AddChild(instance, forceReadableName: true);
-								for (int i = x; i <= x+1; i++)
-									for (int j = y; j <= y+1; j++)
-										if(i < worldWidth && j < worldHeight)
-										{
-											occupied[i,j] = true;
-											gridManager?.BlockCell(new Vector2I(i, j));
-										}
-							}
-							
-						}
-					}
-					if(value < -0.45f)
-					{
-						int chance = rng.Next(1, 100);
-						if (chance <= 30)
-						{
-							if (!occupied[x, y])
-							{
-								var instance = rocks[rng.Next(0, rocks.Length)].Instantiate<Node2D>();
-								instance.Position = resourcesLayer.MapToLocal(new Vector2I(x, y));
-								GetNode("ResourcesManager/ResourcesContainer").AddChild(instance, forceReadableName: true);
-								for (int i = x; i <= x+1; i++)
-									for (int j = y; j <= y+1; j++)
-										if(i < worldWidth && j < worldHeight)
-										{
-											occupied[i,j] = true;
-											gridManager?.BlockCell(new Vector2I(i, j));
-										}
-							}
-							
-						}
-						
-					}
-				}
+
+				// Czysta polana na środku mapy pod Totem i spawn graczy
+				if (Mathf.Abs(x - centerX) <= 7 && Mathf.Abs(y - centerY) <= 7)
+					continue;
+
+				BiomeType biome = biomeMap[x, y];
+				float clusterValue = clusterNoise.GetNoise2D(x, y);
+
+				generators[biome].GenerateResourceAt(
+					this,
+					x,
+					y,
+					clusterValue,
+					rng,
+					occupied,
+					resourcesContainer
+				);
 			}
 		}
 	}
+	public bool TrySpawnResource(
+		PackedScene[] pool,
+		int x,
+		int y,
+		int footprintSize,
+		Random rng,
+		bool[,] occupied,
+		Node container)
+	{
+		if (pool == null || pool.Length == 0)
+			return false;
 
-        public Tiles GetTile(int x, int y)
+		for (int i = x; i < x + footprintSize; i++)
 		{
-			if (x >= 0 && x < worldWidth && y >= 0 && y < worldHeight)
-				return worldMap[x, y];
-				
-			return Tiles.water;
+			for (int j = y; j < y + footprintSize; j++)
+			{
+				if (i < 0 || i >= worldWidth || j < 0 || j >= worldHeight)
+					return false;
+
+				if (worldMap[i, j] == Tiles.water || occupied[i, j])
+					return false;
+			}
 		}
-	
-	
+
+		PackedScene prefab = pool[rng.Next(0, pool.Length)];
+		if (prefab == null)
+			return false;
+
+		var instance = prefab.Instantiate<Node2D>();
+		instance.Position = resourcesLayer.MapToLocal(new Vector2I(x, y));
+		container.AddChild(instance, forceReadableName: true);
+
+		for (int i = x; i < x + footprintSize; i++)
+		{
+			for (int j = y; j < y + footprintSize; j++)
+			{
+				occupied[i, j] = true;
+				_gridManager?.BlockCell(new Vector2I(i, j));
+			}
+		}
+
+		return true;
+	}
+
+	public virtual TileSpec GetFlatGroundTile(int x, int y, float detailValue)
+	{
+		return new TileSpec(waterSourceId, waterAtlasCoords, Tiles.water);
+	}
+
+	public virtual void GenerateResourceAt(
+		WorldMap world,
+		int x,
+		int y,
+		float clusterValue,
+		Random rng,
+		bool[,] occupied,
+		Node container)
+	{
+	}
+
+	public Tiles GetTile(int x, int y)
+	{
+		if (x >= 0 && x < worldWidth && y >= 0 && y < worldHeight)
+			return worldMap[x, y];
+
+		return Tiles.water;
+	}
+
+	public BiomeType GetBiome(int x, int y)
+	{
+		if (x >= 0 && x < worldWidth && y >= 0 && y < worldHeight)
+			return biomeMap[x, y];
+
+		return BiomeType.Forest;
+	}
 }

@@ -2,15 +2,44 @@
 
 [ext_resource type="PackedScene" uid="uid://c7ihefuax76wn" path="res://scenes/World/WorldMap.tscn" id="1_0wfyh"]
 [ext_resource type="PackedScene" uid="uid://byvlls4ws0ytv" path="res://scenes/player/players_manager.tscn" id="2_sugp2"]
+[ext_resource type="PackedScene" uid="uid://71cckw7hkbfs" path="res://scenes/World/WorldResources/tree.tscn" id="2_tefeu"]
+[ext_resource type="PackedScene" uid="uid://biotqgtuns0y7" path="res://scenes/World/WorldResources/Rock.tscn" id="3_o6xl0"]
 [ext_resource type="PackedScene" uid="uid://bd4sqddmbapby" path="res://scenes/ui/ui_manager.tscn" id="3_sugp2"]
 [ext_resource type="PackedScene" uid="uid://b0x3oltn6etlv" path="res://scenes/AI/AiSystem.tscn" id="5_o6xl0"]
 [ext_resource type="PackedScene" uid="uid://rb8gttaqhjq2" path="res://scenes/Buildings/BuildingsManager.tscn" id="5_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://l7yf8fqrk3x7" path="res://scenes/Enemies/WaveManager.tscn" id="5_tefeu"]
+[ext_resource type="PackedScene" uid="uid://dkxewawe1hpoe" path="res://scenes/World/WorldResources/Cactus.tscn" id="4_muem4"]
+[ext_resource type="PackedScene" uid="uid://bro4yq7sk1a5q" path="res://scenes/World/WorldResources/WinterTree1.tscn" id="4_o6xl0"]
+[ext_resource type="PackedScene" uid="uid://cjrm5dsl0xmw6" path="res://scenes/World/WorldResources/Cactus2.tscn" id="5_dp3eg"]
+[ext_resource type="PackedScene" uid="uid://rb8gttaqhjq2" path="res://scenes/Buildings/BuildingsManager.tscn" id="5_tbgi4"]
+[ext_resource type="PackedScene" uid="uid://c0y548pji3jrk" path="res://scenes/World/WorldResources/WinterTree2.tscn" id="5_tipki"]
+[ext_resource type="PackedScene" uid="uid://djekfva12x0uu" path="res://scenes/World/WorldResources/DeadTree.tscn" id="6_0ld40"]
+[ext_resource type="PackedScene" uid="uid://828daol25eq7" path="res://scenes/World/WorldResources/Cane1.tscn" id="6_eb6dy"]
+[ext_resource type="PackedScene" uid="uid://b40bfyj5tftjk" path="res://scenes/World/WorldResources/Cane2.tscn" id="7_trceg"]
+[ext_resource type="PackedScene" uid="uid://bk6twvpp1gwkl" path="res://scenes/World/WorldResources/Cane3.tscn" id="8_a8y0u"]
+[ext_resource type="PackedScene" uid="uid://djjmpn8v537vb" path="res://scenes/World/WorldResources/Cane4.tscn" id="9_jkv2x"]
+[ext_resource type="PackedScene" uid="uid://cks4temg1fvt1" path="res://scenes/World/WorldResources/ChristmasGift1.tscn" id="10_a8y0u"]
+[ext_resource type="PackedScene" uid="uid://duofcrgg7l7tr" path="res://scenes/World/WorldResources/ChristmasGift2.tscn" id="11_jkv2x"]
+[ext_resource type="PackedScene" uid="uid://blevvcunsww2e" path="res://scenes/World/WorldResources/VolcanoRock.tscn" id="15_jscy8"]
+[ext_resource type="PackedScene" uid="uid://bqfhi23wbvagq" path="res://scenes/World/WorldResources/MushroomTree.tscn" id="16_gqmmt"]
+[ext_resource type="PackedScene" uid="uid://bklqhlanaoiws" path="res://scenes/World/WorldResources/VolcanoTree.tscn" id="16_pm3ni"]
+[ext_resource type="PackedScene" uid="uid://c8761w1ccq4fe" path="res://scenes/World/WorldResources/Mushroom2.tscn" id="17_yc10j"]
+[ext_resource type="PackedScene" uid="uid://cu2i1a8ny8a25" path="res://scenes/World/WorldResources/Mushroom1.tscn" id="18_jscy8"]
 
 [node name="Main" type="Node2D" unique_id=1924783958]
 y_sort_enabled = true
 
 [node name="WorldMap" parent="." unique_id=416680859 instance=ExtResource("1_0wfyh")]
+biomeFrequency = 0.005
+forestTrees = Array[PackedScene]([ExtResource("2_tefeu")])
+forestRocks = Array[PackedScene]([ExtResource("3_o6xl0")])
+desertRocks = Array[PackedScene]([ExtResource("3_o6xl0")])
+desertResources = Array[PackedScene]([ExtResource("4_muem4"), ExtResource("5_dp3eg"), ExtResource("6_0ld40")])
+winterTrees = Array[PackedScene]([ExtResource("4_o6xl0"), ExtResource("5_tipki")])
+winterResources = Array[PackedScene]([ExtResource("6_eb6dy"), ExtResource("7_trceg"), ExtResource("8_a8y0u"), ExtResource("9_jkv2x"), ExtResource("10_a8y0u"), ExtResource("11_jkv2x")])
+volcanicResources = Array[PackedScene]([ExtResource("15_jscy8"), ExtResource("16_pm3ni")])
+mushroomTrees = Array[PackedScene]([ExtResource("16_gqmmt")])
+mushroomResources = Array[PackedScene]([ExtResource("18_jscy8"), ExtResource("17_yc10j")])
 
 [node name="PlayersManager" parent="." unique_id=2047574068 instance=ExtResource("2_sugp2")]
 
