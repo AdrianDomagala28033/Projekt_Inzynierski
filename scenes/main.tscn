@@ -3,15 +3,15 @@
 [ext_resource type="PackedScene" uid="uid://c7ihefuax76wn" path="res://scenes/World/WorldMap.tscn" id="1_0wfyh"]
 [ext_resource type="PackedScene" uid="uid://byvlls4ws0ytv" path="res://scenes/player/players_manager.tscn" id="2_sugp2"]
 [ext_resource type="PackedScene" uid="uid://71cckw7hkbfs" path="res://scenes/World/WorldResources/tree.tscn" id="2_tefeu"]
-[ext_resource type="PackedScene" uid="uid://biotqgtuns0y7" path="res://scenes/World/WorldResources/Rock.tscn" id="3_o6xl0"]
+[ext_resource type="PackedScene" uid="uid://s45grqndligx" path="res://scenes/World/WorldResources/Rock.tscn" id="3_o6xl0"]
 [ext_resource type="PackedScene" uid="uid://bd4sqddmbapby" path="res://scenes/ui/ui_manager.tscn" id="3_sugp2"]
+[ext_resource type="PackedScene" uid="uid://dkxewawe1hpoe" path="res://scenes/World/WorldResources/Cactus.tscn" id="4_muem4"]
+[ext_resource type="PackedScene" uid="uid://bro4yq7sk1a5q" path="res://scenes/World/WorldResources/WinterTree1.tscn" id="4_o6xl0"]
+[ext_resource type="PackedScene" uid="uid://biotqgtuns0y7" path="res://scenes/World/WorldResources/DesertRock.tscn" id="4_og1vs"]
+[ext_resource type="PackedScene" uid="uid://cjrm5dsl0xmw6" path="res://scenes/World/WorldResources/Cactus2.tscn" id="5_dp3eg"]
 [ext_resource type="PackedScene" uid="uid://b0x3oltn6etlv" path="res://scenes/AI/AiSystem.tscn" id="5_o6xl0"]
 [ext_resource type="PackedScene" uid="uid://rb8gttaqhjq2" path="res://scenes/Buildings/BuildingsManager.tscn" id="5_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://l7yf8fqrk3x7" path="res://scenes/Enemies/WaveManager.tscn" id="5_tefeu"]
-[ext_resource type="PackedScene" uid="uid://dkxewawe1hpoe" path="res://scenes/World/WorldResources/Cactus.tscn" id="4_muem4"]
-[ext_resource type="PackedScene" uid="uid://bro4yq7sk1a5q" path="res://scenes/World/WorldResources/WinterTree1.tscn" id="4_o6xl0"]
-[ext_resource type="PackedScene" uid="uid://cjrm5dsl0xmw6" path="res://scenes/World/WorldResources/Cactus2.tscn" id="5_dp3eg"]
-[ext_resource type="PackedScene" uid="uid://rb8gttaqhjq2" path="res://scenes/Buildings/BuildingsManager.tscn" id="5_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://c0y548pji3jrk" path="res://scenes/World/WorldResources/WinterTree2.tscn" id="5_tipki"]
 [ext_resource type="PackedScene" uid="uid://djekfva12x0uu" path="res://scenes/World/WorldResources/DeadTree.tscn" id="6_0ld40"]
 [ext_resource type="PackedScene" uid="uid://828daol25eq7" path="res://scenes/World/WorldResources/Cane1.tscn" id="6_eb6dy"]
@@ -30,10 +30,9 @@
 y_sort_enabled = true
 
 [node name="WorldMap" parent="." unique_id=416680859 instance=ExtResource("1_0wfyh")]
-biomeFrequency = 0.005
 forestTrees = Array[PackedScene]([ExtResource("2_tefeu")])
 forestRocks = Array[PackedScene]([ExtResource("3_o6xl0")])
-desertRocks = Array[PackedScene]([ExtResource("3_o6xl0")])
+desertRocks = Array[PackedScene]([ExtResource("4_og1vs")])
 desertResources = Array[PackedScene]([ExtResource("4_muem4"), ExtResource("5_dp3eg"), ExtResource("6_0ld40")])
 winterTrees = Array[PackedScene]([ExtResource("4_o6xl0"), ExtResource("5_tipki")])
 winterResources = Array[PackedScene]([ExtResource("6_eb6dy"), ExtResource("7_trceg"), ExtResource("8_a8y0u"), ExtResource("9_jkv2x"), ExtResource("10_a8y0u"), ExtResource("11_jkv2x")])

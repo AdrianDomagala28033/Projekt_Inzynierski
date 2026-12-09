@@ -48,7 +48,7 @@ public partial class WorldMap : Node2D
 	[ExportGroup("Scene References")]
 	[Export] public TileMapLayer groundLayer;
 	[Export] public TileMapLayer resourcesLayer;
-	[Export] public Camera2D camera;
+	//[Export] public Camera2D camera;
 	[Export] public PackedScene playerScene;
 
 	[ExportGroup("Noise Settings")]
@@ -73,6 +73,9 @@ public partial class WorldMap : Node2D
 	[Export] public PackedScene[] mushroomTrees;
 	[Export] public PackedScene[] mushroomResources;
 
+	[ExportGroup("Preview Mode")]
+	[Export] public bool isPreviewMode = false;
+
 	protected Tiles[,] worldMap;
 	protected BiomeType[,] biomeMap;
 	protected float[,] detailMap;
@@ -89,8 +92,16 @@ public partial class WorldMap : Node2D
 
 	public override void _Ready()
 	{
-		var connectionManager = GetNode<ConnectionManager>("/root/ConnectionManager");
-		int globalSeed = connectionManager.GlobalMapSeed;
+		int globalSeed;
+		if (isPreviewMode)
+		{
+			globalSeed = (int)GD.Randi();
+		}
+		else
+		{
+			var connectionManager = GetNode<ConnectionManager>("/root/ConnectionManager");
+			globalSeed = connectionManager.GlobalMapSeed;
+		}
 
 		InitNoise(globalSeed);
 
@@ -168,13 +179,13 @@ public partial class WorldMap : Node2D
 
 	private BiomeType PickBiome(float temp, float humid)
 	{
-		if (temp < -0.25f)
-			return BiomeType.Winter;
+		if (temp < -0.24f)
+			return humid < 0.0f ? BiomeType.Winter : BiomeType.Mushroom;
 
-		if (temp > 0.30f)
+		if (temp > 0.24f)
 			return humid < 0.0f ? BiomeType.Desert : BiomeType.Volcanic;
 
-		return humid > 0.25f ? BiomeType.Mushroom : BiomeType.Forest;
+		return BiomeType.Forest;
 	}
 
 	private void RemoveSmallBiomePatches(int minTiles)

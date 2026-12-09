@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cu2i1a8ny8a25"]
 
 [ext_resource type="Texture2D" uid="uid://b65dc4ulbkfep" path="res://assets/Kupione/Cute_Fantasy_ShroomLands/Props/Mushrooms_Red.png" id="1_gs5la"]
+[ext_resource type="Script" uid="uid://bnvytvfoxxayh" path="res://scripts/DestructibleEntity.cs" id="1_ugbd8"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7bk0v"]
 atlas = ExtResource("1_gs5la")
@@ -22,7 +23,14 @@ properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 0
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_gs5la"]
+radius = 17.0
+height = 52.0
+
 [node name="Mushroom" type="Node2D" unique_id=1306324067]
+script = ExtResource("1_ugbd8")
+dropQuantity = 25
+maxHealth = 230
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1827067742]
 position = Vector2(0, -5)
@@ -35,4 +43,14 @@ replication_config = SubResource("SceneReplicationConfig_sswam")
 
 [node name="CollisionShape2D" type="CollisionPolygon2D" parent="StaticBody2D" unique_id=408669749]
 position = Vector2(-2.5, 0.5)
-polygon = PackedVector2Array(-11.5, 3.5, 10.5, 3.5, 15.5, -2.5, 15.5, -8.5, -6.5, -8.5, -11.5, -4.5)
+polygon = PackedVector2Array(-2.5, 10.5, -0.5, 13.5, 5.5, 12.5, 8.5, 9.5, 8.5, 6.5, 7.5, 4.5, 8.5, 0.5, 7.5, -4.5, -1.5, -4.5, -3.5, -1.5, -1.5, -0.5, -1.5, 4.5)
+
+[node name="Area2D" type="Area2D" parent="." unique_id=977128183]
+position = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1693481331]
+visible = false
+position = Vector2(0, -11)
+shape = SubResource("CapsuleShape2D_gs5la")
+
+[connection signal="input_event" from="Area2D" to="." method="_on_area_2d_input_event"]

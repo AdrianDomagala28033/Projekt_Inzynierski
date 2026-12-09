@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://blevvcunsww2e"]
 
 [ext_resource type="Texture2D" uid="uid://n7cd88b2awnn" path="res://assets/Kupione/Cute_Fantasy_Volcano/Volcano_Props/Volcano_Rocks.png" id="1_qjbvt"]
+[ext_resource type="Script" uid="uid://bnvytvfoxxayh" path="res://scripts/DestructibleEntity.cs" id="1_ybfmu"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ybfmu"]
 atlas = ExtResource("1_qjbvt")
@@ -22,7 +23,15 @@ properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 0
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ybfmu"]
+radius = 17.0
+height = 52.0
+
 [node name="VolcanoRock" type="Node2D" unique_id=1306324067]
+script = ExtResource("1_ybfmu")
+materialType = 1
+dropQuantity = 40
+maxHealth = 300
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1827067742]
 position = Vector2(0, -5)
@@ -35,4 +44,14 @@ replication_config = SubResource("SceneReplicationConfig_sswam")
 
 [node name="CollisionShape2D" type="CollisionPolygon2D" parent="StaticBody2D" unique_id=408669749]
 position = Vector2(-2.5, 0.5)
-polygon = PackedVector2Array(-11.5, 3.5, 10.5, 3.5, 15.5, -2.5, 15.5, -8.5, -6.5, -8.5, -11.5, -4.5)
+polygon = PackedVector2Array(-7.5, -0.5, -6.5, 4.5, 10.5, 4.5, 12.5, 3.5, 12.5, -3.5, 9.5, -7.5, 5.5, -7.5, -3.5, -7.5, -4.5, -2.5)
+
+[node name="Area2D" type="Area2D" parent="." unique_id=498963833]
+position = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1544493906]
+visible = false
+position = Vector2(0, -11)
+shape = SubResource("CapsuleShape2D_ybfmu")
+
+[connection signal="input_event" from="Area2D" to="." method="_on_area_2d_input_event"]

@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://g6uc42o6jf1a" path="res://scenes/menu/NetworkSetup.tscn" id="3_5dwjd"]
 [ext_resource type="PackedScene" uid="uid://ckhb1lvehw6ps" path="res://scenes/menu/LobbyScreen.tscn" id="4_8agck"]
 [ext_resource type="PackedScene" uid="uid://4frhvoyqyl2j" path="res://scenes/menu/CharacterCreator.tscn" id="5_10xk2"]
+[ext_resource type="PackedScene" uid="uid://c7ihefuax76wn" path="res://scenes/World/WorldMap.tscn" id="6_5dwjd"]
+[ext_resource type="Script" uid="uid://bxn5135jaucyw" path="res://scripts/Menu/MenuCameraPan.cs" id="7_8agck"]
 
 [node name="MenuController" type="Control" unique_id=60250380]
 layout_mode = 3
@@ -18,6 +20,27 @@ StartScreenScene = ExtResource("2_10xk2")
 NetworkSetupScene = ExtResource("3_5dwjd")
 LobbyScene = ExtResource("4_8agck")
 CharacterCustomizationScene = ExtResource("5_10xk2")
+
+[node name="BackgroundViewportContainer" type="SubViewportContainer" parent="." unique_id=1245938454]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="BackgroundViewportContainer" unique_id=860047695]
+handle_input_locally = false
+size = Vector2i(1280, 720)
+render_target_update_mode = 4
+
+[node name="Node2D" parent="BackgroundViewportContainer/SubViewport" unique_id=416680859 instance=ExtResource("6_5dwjd")]
+isPreviewMode = true
+
+[node name="PreviewCamera" type="Camera2D" parent="BackgroundViewportContainer/SubViewport" unique_id=173797787]
+script = ExtResource("7_8agck")
 
 [node name="ScreenContainer" type="Control" parent="." unique_id=413754467]
 layout_mode = 1

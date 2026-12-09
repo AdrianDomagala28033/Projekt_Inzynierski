@@ -20,8 +20,8 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_sphtb"]
-radius = 17.0
-height = 52.0
+radius = 9.0
+height = 32.0
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_vbn3b"]
 properties/0/path = NodePath(".:position")
@@ -34,7 +34,7 @@ point_count = 2
 
 [node name="Tree" type="Node2D" unique_id=1944336178]
 script = ExtResource("1_4gw88")
-dropQuantity = 10
+dropQuantity = 15
 maxHealth = 100
 
 [node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=1935049251]
@@ -45,8 +45,7 @@ sprite_frames = SubResource("SpriteFrames_kgtat")
 position = Vector2(0, -9)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1816289263]
-visible = false
-position = Vector2(0, -11)
+position = Vector2(1, -10)
 shape = SubResource("CapsuleShape2D_sphtb")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1115139287]
@@ -94,6 +93,7 @@ color = Color(0.38431373, 0.78431374, 0.35686275, 1)
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=2100220589]
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="StaticBody2D" unique_id=2146926109]
-polygon = PackedVector2Array(0, 7, -7, 6, -5, 0, -5, -9, 5, -9, 5, 0, 7, 4)
+position = Vector2(1, -9)
+polygon = PackedVector2Array(0, 7, -2, 6, -8, -1, -7, -8, 5, -9, 7, 0, 1, 5)
 
 [connection signal="input_event" from="Area2D" to="." method="_on_area_2d_input_event"]

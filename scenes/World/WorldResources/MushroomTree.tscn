@@ -35,4 +35,4 @@ replication_config = SubResource("SceneReplicationConfig_sswam")
 
 [node name="CollisionShape2D" type="CollisionPolygon2D" parent="StaticBody2D" unique_id=408669749]
 position = Vector2(-2.5, 0.5)
-polygon = PackedVector2Array(-11.5, 3.5, 10.5, 3.5, 15.5, -2.5, 15.5, -8.5, -6.5, -8.5, -11.5, -4.5)
+polygon = PackedVector2Array(-12.5, 20.5, -4.5, 22.5, 9.5, 22.5, 17.5, 19.5, 16.5, 8.5, 11.5, -1.5, 13.5, -9.5, 23.5, -11.5, 26.5, -18.5, 23.5, -25.5, 18.5, -32.5, 10.5, -36.5, -5.5, -35.5, -13.5, -28.5, -18.5, -21.5, -9.5, -13.5, -15.5, -5.5, -11.5, 9.5)

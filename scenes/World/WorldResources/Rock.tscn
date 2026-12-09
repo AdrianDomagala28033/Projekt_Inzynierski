@@ -1,9 +1,9 @@
-[gd_scene format=3 uid="uid://biotqgtuns0y7"]
+[gd_scene format=3 uid="uid://s45grqndligx"]
 
 [ext_resource type="Script" uid="uid://bnvytvfoxxayh" path="res://scripts/DestructibleEntity.cs" id="1_ixb1v"]
 [ext_resource type="Texture2D" uid="uid://dt6aqq3nufngr" path="res://assets/worldAssets/rock/Rock_12_Anim.png" id="2_ixb1v"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ixa1u"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_ixb1v"]
 atlas = ExtResource("2_ixb1v")
 region = Rect2(0, 0, 32, 32)
 
@@ -11,7 +11,7 @@ region = Rect2(0, 0, 32, 32)
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ixa1u")
+"texture": SubResource("AtlasTexture_ixb1v")
 }],
 "loop": 1,
 "name": &"default",
@@ -35,7 +35,7 @@ point_count = 2
 script = ExtResource("1_ixb1v")
 materialType = 1
 dropQuantity = 10
-maxHealth = 150
+maxHealth = 119
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1827067742]
 position = Vector2(0, -5)
@@ -48,7 +48,6 @@ replication_config = SubResource("SceneReplicationConfig_sswam")
 position = Vector2(0, 7)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1381104996]
-visible = false
 position = Vector2(0, -13)
 shape = SubResource("CapsuleShape2D_sswam")
 
@@ -98,6 +97,6 @@ color = Color(0.36078432, 0.41960785, 0.5411765, 1)
 
 [node name="CollisionShape2D" type="CollisionPolygon2D" parent="StaticBody2D" unique_id=408669749]
 position = Vector2(-2.5, 0.5)
-polygon = PackedVector2Array(-11.5, 3.5, 10.5, 3.5, 15.5, -2.5, 15.5, -8.5, -6.5, -8.5, -11.5, -4.5)
+polygon = PackedVector2Array(-1.5, 3.5, 0.5, 4.5, 9.5, 4.5, 13.5, 1.5, 16.5, -2.5, 15.5, -8.5, -7.5, -7.5, -10.5, -5.5, -12.5, -2.5, -12.5, 2.5, -8.5, 4.5)
 
 [connection signal="input_event" from="Area2D" to="." method="_on_area_2d_input_event"]

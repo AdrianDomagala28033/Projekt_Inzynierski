@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://djekfva12x0uu"]
 
+[ext_resource type="Script" uid="uid://bnvytvfoxxayh" path="res://scripts/DestructibleEntity.cs" id="1_kpod7"]
 [ext_resource type="Texture2D" uid="uid://huf243msfi4x" path="res://assets/Kupione/Cute_Fantasy_Desert/Props/Dead_tree.png" id="1_yncyk"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_kpod7"]
@@ -22,7 +23,14 @@ properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 0
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_mxxsk"]
+radius = 8.0
+height = 46.0
+
 [node name="DeadTree" type="Node2D" unique_id=1306324067]
+script = ExtResource("1_kpod7")
+dropQuantity = 5
+maxHealth = 80
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1827067742]
 position = Vector2(0, -5)
@@ -34,5 +42,15 @@ replication_config = SubResource("SceneReplicationConfig_sswam")
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=529585550]
 
 [node name="CollisionShape2D" type="CollisionPolygon2D" parent="StaticBody2D" unique_id=408669749]
+visible = false
 position = Vector2(-2.5, 0.5)
-polygon = PackedVector2Array(-11.5, 3.5, 10.5, 3.5, 15.5, -2.5, 15.5, -8.5, -6.5, -8.5, -11.5, -4.5)
+polygon = PackedVector2Array(-1.5, 14.5, 9.5, 15.5, 7.5, -5.5, 6.5, -8.5, -1.5, -6.5, -1.5, -3.5)
+
+[node name="Area2D" type="Area2D" parent="." unique_id=108632716]
+position = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1340745230]
+position = Vector2(1, 4)
+shape = SubResource("CapsuleShape2D_mxxsk")
+
+[connection signal="input_event" from="Area2D" to="." method="_on_area_2d_input_event"]
