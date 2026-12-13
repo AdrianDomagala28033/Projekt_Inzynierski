@@ -8,10 +8,10 @@
 script = ExtResource("1_qirgp")
 warehouseScene = ExtResource("2_t37uq")
 totemScene = ExtResource("3_djoqy")
-buildingsContainer = NodePath("BuildingContainer")
+buildingsContainer = NodePath("BaseContainer")
 
-[node name="BuildingContainer" type="Node2D" parent="." unique_id=910616263]
+[node name="BaseContainer" type="Node2D" parent="." unique_id=910616263]
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=1704618715]
 _spawnable_scenes = PackedStringArray("uid://djkvcfn2cj1ig", "uid://dlh5ywgx2pfic")
-spawn_path = NodePath("../BuildingContainer")
+spawn_path = NodePath("../BaseContainer")

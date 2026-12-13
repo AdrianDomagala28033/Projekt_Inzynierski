@@ -32,7 +32,7 @@ public static partial class SpawnLocator
             {
                 Vector2I mapCoords = groundLayer.LocalToMap(currentTestPos);
                 int srcId = groundLayer.GetCellSourceId(mapCoords);
-                if (srcId == 6 || srcId == 7)
+                if (srcId != -1)
                 {
                     TileData tileData = groundLayer.GetCellTileData(mapCoords);
                     

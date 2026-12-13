@@ -116,6 +116,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
     protected bool ResolveCurrentTarget()
     {
         bool wasTargetingTotem = IsTargetingTotem;
+        Node2D previousTarget = TargetPlayer;
 
         Node2D totem = GetTree().GetFirstNodeInGroup("Totem") as Node2D;
         bool isTotemAlive = IsInstanceValid(totem) && !totem.IsQueuedForDeletion();
@@ -139,7 +140,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
         {
             TargetPlayer = nearestPlayer;
         }
-        else if (IsInstanceValid(_fallbackTarget) && !_fallbackTarget.IsQueuedForDeletion())
+        else if (IsInstanceValid(_fallbackTarget) && !_fallbackTarget.IsQueuedForDeletion() && _fallbackTarget is Player fp && !fp.isDead)
         {
             TargetPlayer = _fallbackTarget;
         }
@@ -148,12 +149,12 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
             TargetPlayer = null;
         }
 
-        return wasTargetingTotem;
+        return wasTargetingTotem || TargetPlayer != previousTarget;
     }
 
     private Node2D FindNearestPlayer()
 {
-    var players = GetTree().GetNodesInGroup("Player");
+    var players = GetTree().GetNodesInGroup("Players");
     if (players.Count == 0)
     {
         players = GetTree().GetNodesInGroup("players");
@@ -165,6 +166,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
 
     foreach (Node node in players)
     {
+        if (node is Player p && p.isDead) continue;
         if (node is Node2D playerNode && IsInstanceValid(playerNode) && !playerNode.IsQueuedForDeletion())
         {
             float distSq = GlobalPosition.DistanceSquaredTo(playerNode.GlobalPosition);

@@ -19,8 +19,16 @@ public partial class Player : CharacterBody2D
 	[Export] public int maxHealth;
 	public Tool activeTool;
 	public static Player localPlayer;
+	public int CurrentHealth;
+	public float respawnDelay;
+	public bool isDead;
+	public CollisionShape2D playerCollisionShape;
+	public event Action<int> OnHealthChanged;
+	public event Action OnDeathStarted;
+	public event Action OnRespawned;
 	public event Action<Tool> OnToolChanged;
 	public bool isInteracting = false;
+	private Vector2 safePos = new Vector2(); 
 	
 
 	public override void _Ready()
@@ -28,7 +36,7 @@ public partial class Player : CharacterBody2D
 		
 		var spaceState = GetWorld2D().DirectSpaceState;
 		Vector2 desiredPos = new Vector2(54*16, 54*16);
-		Vector2 safePos = desiredPos;
+		safePos = desiredPos;
 
 		TileMapLayer groundLayer = GetTree().GetFirstNodeInGroup("WalkableMap") as TileMapLayer;
 		if (groundLayer != null)
@@ -51,6 +59,9 @@ public partial class Player : CharacterBody2D
 			GetNode<Sprite2D>("PlayerBase/Hands"),
 			GetNode<Sprite2D>("PlayerBase/Head"),
 		};
+		CurrentHealth = maxHealth;
+		respawnDelay = 5.0f;
+		playerCollisionShape = GetNode<CollisionShape2D>("CollisionShape2D");
 
 		var camera = GetNode<Camera2D>("Camera2D");
 		camera.Enabled = IsMultiplayerAuthority();
@@ -78,6 +89,7 @@ public partial class Player : CharacterBody2D
 	public override void _UnhandledInput(InputEvent @event)
 	{
 		if(!IsMultiplayerAuthority()) return;
+		if(isDead) return;
 		if (@event is InputEventKey keyEvent && keyEvent.Pressed)
 		{
 			bool toolChanged = false;
@@ -103,6 +115,9 @@ public partial class Player : CharacterBody2D
 					toolChanged = true;
 					GD.Print("Wybrano: Mlotek");
 					break;
+				case Key.H:
+					TakeDamage(25);
+					break;
 			}
 			if(toolChanged)
 				OnToolChanged?.Invoke(activeTool);
@@ -124,6 +139,8 @@ public partial class Player : CharacterBody2D
 	{
 		if(isInteracting) return;
 		if(!IsMultiplayerAuthority()) return;
+		
+		if(isDead) return;
 
 		Vector2 direction = Input.GetVector("move_left", "move_right", "move_up", "move_down");
 		this.Velocity = direction*speed;
@@ -205,5 +222,62 @@ public partial class Player : CharacterBody2D
 		await ToSignal(animPlayer, AnimationPlayer.SignalName.AnimationFinished);
 		isInteracting = false;
 	}
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = false)]
+	public void TakeDamage(int dmg, Node source = null)
+	{
+		if(isDead || dmg <= 0) return;
+		if (Multiplayer.IsServer())
+		{
+			CurrentHealth = Mathf.Max(0, CurrentHealth - dmg);
+			Rpc(nameof(SyncHealth), CurrentHealth);
+			if(CurrentHealth <= 0) Rpc(nameof(StartDeath));
+		}
+		else
+			RpcId(1, nameof(TakeDamage), dmg);
+	}
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+	public void SyncHealth(int newHealth)
+	{
+		if(Multiplayer.GetRemoteSenderId() != 0 && Multiplayer.GetRemoteSenderId() != 1) return;
+		CurrentHealth = newHealth;
+		OnHealthChanged?.Invoke(CurrentHealth);
+	}
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+	public async void StartDeath()
+	{
+		if(Multiplayer.GetRemoteSenderId() != 0 && Multiplayer.GetRemoteSenderId() != 1) return;
+		isDead = true;
+		playerBase.Visible = false;
+		playerName.Visible = false;
+		playerCollisionShape?.SetDeferred(CollisionShape2D.PropertyName.Disabled, true);
+		Velocity = Vector2.Zero;
+		OnDeathStarted?.Invoke();
+		if (Multiplayer.IsServer())
+		{
+			await ToSignal(GetTree().CreateTimer(respawnDelay), SceneTreeTimer.SignalName.Timeout);
+
+			var spaceState = GetWorld2D().DirectSpaceState;
+			Vector2 desiredPos = new Vector2(54*16, 54*16);
+			safePos = desiredPos;
+			TileMapLayer groundLayer = GetTree().GetFirstNodeInGroup("WalkableMap") as TileMapLayer;
+			safePos = SpawnLocator.GetFreeSpot(desiredPos, spaceState, new Vector2(3, 6), groundLayer);
+
+			Rpc(nameof(RespawnPlayer), safePos);
+		}
+	}
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+	public void RespawnPlayer(Vector2 newSafePos)
+	{
+		if(Multiplayer.GetRemoteSenderId() != 0 && Multiplayer.GetRemoteSenderId() != 1) return;
+		isDead = false;
+		playerBase.Visible = true;
+		playerName.Visible = true;
+		CurrentHealth = maxHealth;
+		playerCollisionShape?.SetDeferred(CollisionShape2D.PropertyName.Disabled, false);
+		GlobalPosition = newSafePos;
+		OnHealthChanged?.Invoke(CurrentHealth);
+		OnRespawned?.Invoke();
+	}
+
 
 }

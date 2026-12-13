@@ -85,7 +85,7 @@ public partial class WaveManager : Node
         List<EnemyConfig> waveUnits = GenerateWaveComposition(CurrentWave);
 
         PhysicsDirectSpaceState2D spaceState2D = GetViewport().FindWorld2D().DirectSpaceState;
-        _currentWaveSpawnOrigin = SpawnLocator.GetFreeSpot(MapCenter.GlobalPosition, spaceState2D, new Vector2(14, 14), GroundLayer);
+        _currentWaveSpawnOrigin = SpawnLocator.GetFreeSpot(MapCenter.GlobalPosition, spaceState2D, new Vector2(64, 64), GroundLayer);
 
         _spawnQueue.Clear();
         foreach (var unit in waveUnits)

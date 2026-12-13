@@ -149,6 +149,7 @@ script = ExtResource("1_gmlin")
 playerName = NodePath("Label")
 speed = 200.0
 backpack = NodePath("Backpack")
+maxHealth = 100
 
 [node name="PlayerBase" type="Sprite2D" parent="." unique_id=253148660]
 texture = ExtResource("2_dovo2")

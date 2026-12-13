@@ -8,8 +8,7 @@ public partial class PlayersManager : Node
 
     public override void _Ready()
     {
-        if (Multiplayer.IsServer())
-        {
+        
             connectionManager = GetNode<ConnectionManager>("/root/ConnectionManager");
             connectionManager.OnDisconnected += DeletePlayer;
             var container = GetNode("PlayersContainer");
@@ -22,7 +21,7 @@ public partial class PlayersManager : Node
                 playerInstance.Position = startPosition;
                 container.AddChild(playerInstance);
             }
-        }
+        
     }
     public void DeletePlayer(long id)
     {

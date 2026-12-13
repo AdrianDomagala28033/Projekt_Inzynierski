@@ -33,8 +33,6 @@ public partial class MushroomGenerator : WorldMap
 		bool[,] occupied,
 		Node container)
 	{
-		GD.Print("NOWY MUSHROOM GENERATOR");
-		// 1. Bardzo rzadkie wielkie grzyby-drzewa (1 szansa na 1500 pól, odstęp 4x4)
 		if (rng.Next(1, 1501) <= 1)
 		{
 			world.TrySpawnResource(world.mushroomTrees, x, y, 4, rng, occupied, container);

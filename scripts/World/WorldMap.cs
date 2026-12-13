@@ -369,6 +369,11 @@ public partial class WorldMap : Node2D
 
 		var instance = prefab.Instantiate<Node2D>();
 		instance.Position = resourcesLayer.MapToLocal(new Vector2I(x, y));
+		if (isPreviewMode)
+		{
+			var sync = instance.GetNodeOrNull("MultiplayerSynchronizer");
+			sync.Free();
+		}
 		container.AddChild(instance, forceReadableName: true);
 
 		for (int i = x; i < x + footprintSize; i++)

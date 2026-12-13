@@ -36,11 +36,14 @@
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8qel2"]
 texture = ExtResource("2_8agaf")
 5:4/0 = 0
+5:4/0/custom_data_0 = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dlxbl"]
 texture = ExtResource("3_8qel2")
 2:1/0 = 0
+2:1/0/custom_data_0 = true
 5:1/0 = 0
+5:1/0/custom_data_0 = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6w8w1"]
 texture = ExtResource("4_8qel2")
@@ -156,20 +159,29 @@ texture = ExtResource("7_8agaf")
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hjyjd"]
 texture = ExtResource("8_8qel2")
 0:0/0 = 0
+0:0/0/custom_data_0 = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2i8kr"]
 texture = ExtResource("10_s64l2")
 3:2/0 = 0
+3:2/0/custom_data_0 = true
 4:2/0 = 0
+4:2/0/custom_data_0 = true
 3:3/0 = 0
+3:3/0/custom_data_0 = true
 4:3/0 = 0
+4:3/0/custom_data_0 = true
 3:4/0 = 0
+3:4/0/custom_data_0 = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_crwpo"]
 texture = ExtResource("11_6w8m0")
 5:9/0 = 0
+5:9/0/custom_data_0 = true
 6:9/0 = 0
+6:9/0/custom_data_0 = true
 7:9/0 = 0
+7:9/0/custom_data_0 = true
 
 [sub_resource type="TileSet" id="TileSet_8rtnk"]
 physics_layer_0/collision_layer = 1
