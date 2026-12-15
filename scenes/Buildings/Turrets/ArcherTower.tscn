@@ -4,6 +4,12 @@
 [ext_resource type="PackedScene" uid="uid://bwtfr7knw33pe" path="res://scenes/Bolts/Bolt.tscn" id="2_5y00a"]
 [ext_resource type="Texture2D" uid="uid://ccp7opakxnpb3" path="res://assets/buildingsAssets/Turrets/Archer_Tower.png" id="2_px2b5"]
 [ext_resource type="Texture2D" uid="uid://c2ifj80vuj35n" path="res://assets/buildingsAssets/Turrets/Archer.png" id="3_5y00a"]
+[ext_resource type="Script" uid="uid://dastof4vi888h" path="res://scripts/Buildings/MaterialCost.cs" id="3_l7ne0"]
+
+[sub_resource type="Resource" id="Resource_tipki"]
+script = ExtResource("3_l7ne0")
+amount = 40
+metadata/_custom_type_script = "uid://dastof4vi888h"
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_usgnq"]
 size = Vector2(32, 32)
@@ -209,8 +215,10 @@ properties/0/replication_mode = 1
 
 [node name="ArcherTower" type="StaticBody2D" unique_id=1476660522]
 z_index = 1
+y_sort_enabled = true
 script = ExtResource("1_y4rua")
 ProjectileScene = ExtResource("2_5y00a")
+buildingCosts = Array[ExtResource("3_l7ne0")]([SubResource("Resource_tipki")])
 OccupiedTilesOffsets = PackedVector2Array(-1, -1, -1, -2, 0, -1, 0, -2)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=505679215]

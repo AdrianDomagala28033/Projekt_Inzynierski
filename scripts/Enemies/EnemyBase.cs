@@ -41,6 +41,8 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
     private double _stuckTimer = 0;
     private const double StuckTimeThreshold = 0.45;
     private const float StuckDistanceThreshold = 3.0f;
+    private string _lastSyncedAnim = "";
+    private bool _lastSyncedFlip = false;
 
     public override void _Ready()
     {
@@ -86,10 +88,11 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
 
     public override void _PhysicsProcess(double delta)
     {
+        if (!Multiplayer.IsServer()) return;
         if (_isDead || GridManager == null) return;
 
         bool targetSwitched = ResolveCurrentTarget();
-        if (TargetPlayer == null) return;
+        if (!GodotObject.IsInstanceValid(TargetPlayer)) return;
 
         if (targetSwitched)
         {
@@ -174,6 +177,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
 
     protected bool ResolveCurrentTarget()
     {
+        bool wasTargetingTotem = IsTargetingTotem;
         Node2D previousTarget = TargetPlayer;
 
         Node2D totem = GetTree().GetFirstNodeInGroup("Totem") as Node2D;
@@ -235,7 +239,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
         {
             TargetPlayer = nearestPlayer;
         }
-        else if (IsInstanceValid(_fallbackTarget) && !_fallbackTarget.IsQueuedForDeletion())
+        else if (IsInstanceValid(_fallbackTarget) && !_fallbackTarget.IsQueuedForDeletion() && _fallbackTarget is Player fp && !fp.isDead)
         {
             TargetPlayer = _fallbackTarget;
         }
@@ -244,12 +248,12 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
             TargetPlayer = null;
         }
 
-        return TargetPlayer != previousTarget;
+        return wasTargetingTotem || TargetPlayer != previousTarget;
     }
 
     private Node2D FindNearestPlayer()
     {
-        var players = GetTree().GetNodesInGroup("Player");
+        var players = GetTree().GetNodesInGroup("Players");
         if (players.Count == 0)
         {
             players = GetTree().GetNodesInGroup("players");
@@ -261,6 +265,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
 
         foreach (Node node in players)
         {
+            if (node is Player p && p.isDead) continue;
             if (node is Node2D playerNode && IsInstanceValid(playerNode) && !playerNode.IsQueuedForDeletion())
             {
                 float distSq = GlobalPosition.DistanceSquaredTo(playerNode.GlobalPosition);
@@ -293,6 +298,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
 
     public virtual async void TakeDamage(int amount, Node2D attacker = null)
     {
+        if (!Multiplayer.IsServer()) return;
         if (_isDead) return;
 
         _currentHealth -= amount;
@@ -303,7 +309,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
             Velocity = Vector2.Zero; 
             
             if (_animatedSprite != null) 
-                _animatedSprite.Play("death");
+                SetSyncedAnimation("death", _animatedSprite != null && _animatedSprite.FlipH, true);
             
             await ToSignal(_animatedSprite, AnimatedSprite2D.SignalName.AnimationFinished);
             
@@ -315,7 +321,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
             _isHurt = true;
             
             if (_animatedSprite != null) 
-                _animatedSprite.Play("hurt_" + _currentFacing); 
+                SetSyncedAnimation("hurt_" + _currentFacing, _animatedSprite != null && _animatedSprite.FlipH, true);
                 
             await ToSignal(_animatedSprite, AnimatedSprite2D.SignalName.AnimationFinished);
             _isHurt = false;
@@ -377,4 +383,19 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
     }
 
     protected virtual void OnDeath(){}
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+    public void SyncAnimation(string animName, bool flipH)
+    {
+        if (_animatedSprite == null) return;
+        _animatedSprite.Play(animName);
+        _animatedSprite.FlipH = flipH;
+    }
+    protected void SetSyncedAnimation(string animName, bool flipH, bool force = false)
+    {
+        if (!force && animName == _lastSyncedAnim && flipH == _lastSyncedFlip) return;
+        _lastSyncedAnim = animName;
+        _lastSyncedFlip = flipH;
+        Rpc(MethodName.SyncAnimation, animName, flipH);
+    }
 }

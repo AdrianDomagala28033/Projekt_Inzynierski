@@ -437,6 +437,17 @@ radius = 3.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_s6dap"]
 radius = 24.0
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_7i4ui"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:scale")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("AnimatedSprite2D:animation")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
 [node name="Kamikaze_Mushroom" type="CharacterBody2D" unique_id=196561528]
 y_sort_enabled = true
 script = ExtResource("1_3c31f")
@@ -460,3 +471,6 @@ shape = SubResource("CircleShape2D_1vr0e")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExplosionArea" unique_id=1901438993]
 position = Vector2(0, -8)
 shape = SubResource("CircleShape2D_s6dap")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1002678510]
+replication_config = SubResource("SceneReplicationConfig_7i4ui")

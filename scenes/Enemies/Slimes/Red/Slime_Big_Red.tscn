@@ -411,6 +411,17 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_euldp"]
 radius = 4.1231055
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_tfmk1"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:scale")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("AnimatedSprite2D:animation")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
 [node name="Slime_Big_Red" type="CharacterBody2D" unique_id=302143433]
 script = ExtResource("1_aeavf")
 NextSlimeScene = ExtResource("2_tfmk1")
@@ -427,3 +438,6 @@ animation = &"run_down"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1361447874]
 position = Vector2(0, -5)
 shape = SubResource("CircleShape2D_euldp")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1491845614]
+replication_config = SubResource("SceneReplicationConfig_tfmk1")

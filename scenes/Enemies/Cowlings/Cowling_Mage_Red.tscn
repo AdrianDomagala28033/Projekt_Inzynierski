@@ -499,6 +499,17 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_uvk8t"]
 radius = 2.0
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_ttvrq"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:scale")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("AnimatedSprite2D:animation")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
 [node name="Cowling_Mag_Red" type="CharacterBody2D" unique_id=1948373973]
 script = ExtResource("1_homem")
 AttackDamage = 28
@@ -515,3 +526,6 @@ animation = &"idle_down"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1566479788]
 position = Vector2(0, -4)
 shape = SubResource("CircleShape2D_uvk8t")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=262236916]
+replication_config = SubResource("SceneReplicationConfig_ttvrq")

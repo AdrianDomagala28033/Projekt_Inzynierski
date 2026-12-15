@@ -564,6 +564,17 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_k6qsi"]
 radius = 3.1622777
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_fd6fi"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:scale")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("AnimatedSprite2D:animation")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
 [node name="Orc_Peon" type="CharacterBody2D" unique_id=463518838]
 script = ExtResource("1_7yq3u")
 AttackDamage = 18
@@ -579,3 +590,6 @@ animation = &"idle_side"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1421034428]
 position = Vector2(0, -4)
 shape = SubResource("CircleShape2D_k6qsi")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1130965788]
+replication_config = SubResource("SceneReplicationConfig_fd6fi")

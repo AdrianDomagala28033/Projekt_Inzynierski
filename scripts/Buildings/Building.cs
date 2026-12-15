@@ -69,6 +69,7 @@ public partial class Building : StaticBody2D, IDamageable
 
     public virtual void TakeDamage(int amount, Node2D attacker = null)
     {
+        if (!Multiplayer.IsServer()) return;
         CurrentHealth -= amount;
         GD.Print($"[{Name}] Otrzymał {amount} obrażeń. Zostało: {CurrentHealth}/{MaxHealth} HP.");
 
@@ -80,11 +81,17 @@ public partial class Building : StaticBody2D, IDamageable
         if (CurrentHealth <= 0)
         {
             Die();
+            if (IsInGroup("Totem"))
+            {
+                var gameManager = GetTree().GetFirstNodeInGroup("GameManager") as GameManager;
+                gameManager.NotifyTotemDestroyed();
+            }
         }
     }
 
     protected virtual void Die()
     {
+        if (!Multiplayer.IsServer()) return;
         GD.Print($"[{Name}] Zniszczony!");
         
         if (GridManager != null)

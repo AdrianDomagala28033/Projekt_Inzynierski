@@ -47,8 +47,8 @@ project/assembly_name="inzynierka prototyp"
 WalkableMap=""
 GridManager=""
 Player=""
-Totem=""
 EnemySpawn=""
+Totem=""
 
 [input]
 

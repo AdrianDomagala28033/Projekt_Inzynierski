@@ -11,13 +11,12 @@ properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 1
 
-[node name="Warehouse" type="StaticBody2D" unique_id=1231190895 node_paths=PackedStringArray("interactionArea")]
-z_index = 1
-y_sort_enabled = true
+[node name="Warehouse" type="StaticBody2D" unique_id=1231190895 node_paths=PackedStringArray("interactionArea") groups=["Warehouse"]]
 script = ExtResource("1_7x464")
 interactionArea = NodePath("InteractionArea")
 MaxHealth = 999999
 OccupiedTilesOffsets = PackedVector2Array(-3, 1, -2, 1, -1, 1, 0, 1, 1, 1, 2, 1, -3, 2, -2, 2, -1, 2, 0, 2, 1, 2, 2, 2, -3, 3, -2, 3, -1, 3, 0, 3, 1, 3, 2, 3)
+y_sort_enabled = true
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=755436346]
 texture = ExtResource("2_rwljm")

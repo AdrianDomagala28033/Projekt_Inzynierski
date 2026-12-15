@@ -16,9 +16,10 @@ public partial class RangedEnemy : EnemyBase
 
     public override void _PhysicsProcess(double delta)
     {
+        if (!Multiplayer.IsServer()) return;
         base._PhysicsProcess(delta);
 
-        if (_isDead || TargetPlayer == null || GridManager == null) return;
+        if (_isDead || !GodotObject.IsInstanceValid(TargetPlayer) || GridManager == null) return;
 
         _attackTimer += delta;
 
@@ -49,7 +50,7 @@ public partial class RangedEnemy : EnemyBase
         {
             Velocity = Vector2.Zero;
             ResetStuckTracker();
-            if (_animatedSprite != null) _animatedSprite.Play("idle_" + _currentFacing);
+            if (_animatedSprite != null) SetSyncedAnimation("idle_" + _currentFacing, _animatedSprite.FlipH);
             return; 
         }
         
@@ -72,8 +73,7 @@ public partial class RangedEnemy : EnemyBase
 
             if (_animatedSprite != null)
             {
-                _animatedSprite.Play("run_" + _currentFacing);
-                _animatedSprite.FlipH = (direction.X < -0.1f);
+                SetSyncedAnimation("run_" + _currentFacing, direction.X < -0.1f);
             }
 
             UpdateStuckDetection(delta, direction);
@@ -86,7 +86,7 @@ public partial class RangedEnemy : EnemyBase
         
         if (_animatedSprite != null)
         {
-            _animatedSprite.Play("attack_" + _currentFacing); 
+            SetSyncedAnimation("attack_" + _currentFacing, _animatedSprite.FlipH, true);
         }
 
         if (ProjectileScene != null)

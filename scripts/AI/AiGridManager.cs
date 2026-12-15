@@ -24,6 +24,15 @@ public partial class AiGridManager : Node
     private bool[,] _testObstacles;
 
     private Dictionary<Vector2I, double> _temporaryBlockedCells = new Dictionary<Vector2I, double>();
+    public override void _Ready()
+    {
+        _worldMap = GetTree().CurrentScene?.GetNodeOrNull<WorldMap>("WorldMap");
+        if(_worldMap != null && !IsInitialized)
+            Initialize(_worldMap);
+        else if(_worldMap == null)
+            GD.PushWarning("[AI] AiGridManager nie znalazł węzła WorldMap w scenie!");
+    }
+
 
     public override void _EnterTree()
     {

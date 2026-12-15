@@ -10,7 +10,3 @@ playerScene = ExtResource("2_6cnty")
 
 [node name="PlayersContainer" type="Node2D" parent="." unique_id=1626082542]
 y_sort_enabled = true
-
-[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=1927722855]
-_spawnable_scenes = PackedStringArray("uid://biaowwtu320lu")
-spawn_path = NodePath("../PlayersContainer")
