@@ -116,7 +116,7 @@ public partial class WorldMap : Node2D
 		RemoveSmallBiomePatches(minBiomeTiles);
 		DrawFlatGround(generators);
 
-		if (Multiplayer.IsServer())
+		if (isPreviewMode || Multiplayer.MultiplayerPeer != null && Multiplayer.IsServer())
 		{
 			GenerateResources(generators);
 		}
@@ -372,7 +372,7 @@ public partial class WorldMap : Node2D
 		if (isPreviewMode)
 		{
 			var sync = instance.GetNodeOrNull("MultiplayerSynchronizer");
-			sync.Free();
+			sync?.Free();
 		}
 		container.AddChild(instance, forceReadableName: true);
 

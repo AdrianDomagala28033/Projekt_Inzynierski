@@ -22,6 +22,7 @@ public partial class ConnectionManager : Node
 		Multiplayer.ConnectedToServer += OnConnectedToServer;
 		Multiplayer.PeerConnected += OnPeerConnected;
 		Multiplayer.PeerDisconnected += OnPeerDisconnected;
+		Multiplayer.ServerDisconnected += HandleHostDisconnected;
 		playersLoadedCount = 0;
 	}
 	public void HostGame(string name, string appearance)
@@ -41,13 +42,27 @@ public partial class ConnectionManager : Node
 
 	private void OnPeerDisconnected(long id)
 	{
+		if(id == 1)
+		{
+			HandleHostDisconnected();
+			return;
+		}
 		var player = PlayerList.Find(p => p.Id == id);
 		PlayerList.Remove(player);
 		OnPlayerListChanged?.Invoke();
 		OnDisconnected?.Invoke(id);
 	}
 
-	private void OnPeerConnected(long id)
+    private void HandleHostDisconnected()
+    {
+        GetTree().Paused = false;
+		GetNodeOrNull<LoadingScreen>("/root/LoadingScreen")?.HideLoading();
+		GetNode<Signaling>("/root/Signaling").EndConnection();
+		ClearNetworkState();
+		ChangeScene("res://scenes/menu/MenuController.tscn");
+    }
+
+    private void OnPeerConnected(long id)
 	{
 		if (Multiplayer.IsServer())
 		{
@@ -158,6 +173,11 @@ public partial class ConnectionManager : Node
 	public void StartGameRpc()
 	{
 		GetNode<LoadingScreen>("/root/LoadingScreen").HideLoading();
+	}
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = false)] 
+	public void ForceDisconnectClientRpc()
+	{
+		HandleHostDisconnected();
 	}
 #endregion
 }

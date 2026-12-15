@@ -21,6 +21,7 @@ public partial class Player : CharacterBody2D
 	public static Player localPlayer;
 	public int CurrentHealth;
 	public float respawnDelay;
+	public int deathCounter = 0;
 	public bool isDead;
 	public CollisionShape2D playerCollisionShape;
 	public event Action<int> OnHealthChanged;
@@ -60,7 +61,7 @@ public partial class Player : CharacterBody2D
 			GetNode<Sprite2D>("PlayerBase/Head"),
 		};
 		CurrentHealth = maxHealth;
-		respawnDelay = 5.0f;
+		respawnDelay = 0f;
 		playerCollisionShape = GetNode<CollisionShape2D>("CollisionShape2D");
 
 		var camera = GetNode<Camera2D>("Camera2D");
@@ -79,6 +80,8 @@ public partial class Player : CharacterBody2D
 			localPlayer = this;
 			var toolSelector = GetNode<ToolSelector>("/root/Main/UIManager/ToolSelector");
 			toolSelector.InitializeSelector(this); 
+			var deathScreen = GetNode<DeathScreen>("/root/Main/UIManager/DeathScreen");
+			deathScreen.Initialize(this);
 			var playerInformation = GetNode<PlayerInformation>("/root/Main/UIManager/PlayerInformation");
 			if (playerInformation != null)
 				playerInformation.InitializeInterface();
@@ -247,6 +250,8 @@ public partial class Player : CharacterBody2D
 	{
 		if(Multiplayer.GetRemoteSenderId() != 0 && Multiplayer.GetRemoteSenderId() != 1) return;
 		isDead = true;
+		deathCounter++;
+		respawnDelay += (deathCounter * 5);
 		playerBase.Visible = false;
 		playerName.Visible = false;
 		playerCollisionShape?.SetDeferred(CollisionShape2D.PropertyName.Disabled, true);
@@ -254,6 +259,14 @@ public partial class Player : CharacterBody2D
 		OnDeathStarted?.Invoke();
 		if (Multiplayer.IsServer())
 		{
+			backpack?.EmptyBackpack();
+			var gameManager = GetTree().GetFirstNodeInGroup("GameManager") as GameManager;
+			if(gameManager != null && gameManager.IsTotemDestroyed)
+			{
+				gameManager.CheckGameOverCondition();
+				return;
+			}
+
 			await ToSignal(GetTree().CreateTimer(respawnDelay), SceneTreeTimer.SignalName.Timeout);
 
 			var spaceState = GetWorld2D().DirectSpaceState;

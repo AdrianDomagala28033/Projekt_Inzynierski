@@ -9,15 +9,31 @@ public partial class NetworkSetup : CanvasLayer
 	public event Action OnJoinPressed;
 	public event Action OnLeavePressed;
 	public ConnectionManager connectionManager;
+	private Signaling signaling;
 
 	public override void _Ready()
 	{
 		connectionManager = GetNode<ConnectionManager>("/root/ConnectionManager");
+		signaling = GetNode<Signaling>("/root/Signaling");
+
 		Multiplayer.ConnectedToServer += OnConnected;
 		connectionManager.OnLobbyCreated += OnCreated;
+		signaling.OnJoinFailed += HandleJoinFailed;
 	}
+    public override void _ExitTree()
+    {
+		Multiplayer.ConnectedToServer -= OnConnected;
+		connectionManager.OnLobbyCreated -= OnCreated;
+        signaling.OnJoinFailed -= HandleJoinFailed;
+    }
 
-	public void OnCreateButtonPressed()
+    private void HandleJoinFailed()
+    {
+        GetNode<LoadingScreen>("/root/LoadingScreen").HideLoading();
+		LobbyCode.Text = "Invalid code!";
+    }
+
+    public void OnCreateButtonPressed()
 	{
 		GetNode<LoadingScreen>("/root/LoadingScreen").ShowLoading();
 		connectionManager.HostGame(GetPlayerName(), GetPlayerAppearance());

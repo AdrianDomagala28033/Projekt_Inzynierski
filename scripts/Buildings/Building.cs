@@ -81,6 +81,11 @@ public partial class Building : StaticBody2D, IDamageable
         if (CurrentHealth <= 0)
         {
             Die();
+            if (IsInGroup("Totem"))
+            {
+                var gameManager = GetTree().GetFirstNodeInGroup("GameManager") as GameManager;
+                gameManager.NotifyTotemDestroyed();
+            }
         }
     }
 

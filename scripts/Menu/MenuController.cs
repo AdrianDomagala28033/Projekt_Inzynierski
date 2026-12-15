@@ -13,6 +13,12 @@ public partial class MenuController : Control
     {
         ScreenContainer = GetNode<Control>("ScreenContainer");
         ChangeScene(StartScreenScene);
+
+        if (Multiplayer.MultiplayerPeer != null)
+        {
+            Multiplayer.MultiplayerPeer.Close();
+            Multiplayer.MultiplayerPeer = null;
+        }
     }
     public void ChangeScene(PackedScene newScene)
     {
