@@ -18,6 +18,7 @@ y_sort_enabled = true
 [node name="PlayersManager" parent="." unique_id=2047574068 instance=ExtResource("2_sugp2")]
 
 [node name="WaveManager" parent="." unique_id=1176787801 node_paths=PackedStringArray("GroundLayer", "MapCenter") instance=ExtResource("5_tefeu")]
+TimeBetweenWaves = 180.0
 GroundLayer = NodePath("../WorldMap/GroundLayer")
 MapCenter = NodePath("../WorldMap/BaseManager")
 

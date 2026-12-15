@@ -103,7 +103,29 @@ public partial class BuildingPlacer : Node2D
                     Rpc(MethodName.PlaceBuilding, selectedBuilding.ResourcePath, this.GlobalPosition, animationIndex);
                 }
             }
+            else if (mouseEvent.ButtonIndex == MouseButton.Right)
+            {
+                var overlapping = validationArea.GetOverlappingBodies();
+                foreach (var body in overlapping)
+                {
+                    if(body is Building building && !building.IsInGroup("Totem") && !building.IsInGroup("RespawnTotem") && !(building is Warehouse))
+                    {
+                        Rpc(MethodName.DemolishBuilding, building.GetPath());
+                        break;
+                    }
+                }
+            }
         }
+    }
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+    public void DemolishBuilding(NodePath buildingPath)
+    {
+        if(!Multiplayer.IsServer()) return;
+
+        var building = GetNodeOrNull<Building>(buildingPath);
+        if(building == null || building.IsInGroup("Totem") || building.IsInGroup("Warehouse")) return;
+
+        building.QueueFree();
     }
 
 
