@@ -14,6 +14,10 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
     [Export] public double PathRefreshRate = 0.5; 
     [Export] public AiGridManager GridManager; 
     [Export] public bool IgnoreTowerThreat = false;
+    [Export] public bool CanAggroPlayers = true;
+    [Export] public float AggroRangeTiles = 5.0f;
+    [Export] public float LeashRangeTiles = 10.0f;
+    [Export] public float TotemFocusRangeTiles = 3.5f;
 
     public bool IsTargetingTotem { get; private set; } = false;
     
@@ -33,11 +37,17 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
     protected string _currentFacing = "down";
     private Node2D _fallbackTarget;
 
+    private Vector2 _stuckCheckOrigin;
+    private double _stuckTimer = 0;
+    private const double StuckTimeThreshold = 0.45;
+    private const float StuckDistanceThreshold = 3.0f;
+
     public override void _Ready()
     {
         _animatedSprite = GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
         _currentHealth = MaxHealth; 
         _fallbackTarget = TargetPlayer;
+        _stuckCheckOrigin = GlobalPosition;
 
         if (GridManager == null)
         {
@@ -85,13 +95,16 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
         {
             _pathRefreshTimer = 0;
             _targetedObstacle = null;
+            ResetStuckTracker();
             CalculatePathToPlayer();
             return;
         }
 
         _pathRefreshTimer += delta;
 
-        if (_pathRefreshTimer >= PathRefreshRate)
+        double effectiveRefreshRate = IsTargetingTotem ? PathRefreshRate : Mathf.Min(PathRefreshRate, 0.25);
+
+        if (_pathRefreshTimer >= effectiveRefreshRate)
         {
             _pathRefreshTimer = 0;
             CalculatePathToPlayer();
@@ -109,9 +122,59 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
         }
     }
 
+    protected void ResetStuckTracker()
+    {
+        _stuckTimer = 0;
+        _stuckCheckOrigin = GlobalPosition;
+    }
+
+    protected void UpdateStuckDetection(double delta, Vector2 desiredDirection)
+    {
+        if (IsFlying || GridManager == null || desiredDirection == Vector2.Zero)
+        {
+            ResetStuckTracker();
+            return;
+        }
+
+        if (GlobalPosition.DistanceTo(_stuckCheckOrigin) >= StuckDistanceThreshold)
+        {
+            ResetStuckTracker();
+            return;
+        }
+
+        _stuckTimer += delta;
+
+        if (_stuckTimer >= StuckTimeThreshold)
+        {
+            Vector2 aheadWorldPos = GlobalPosition + desiredDirection.Normalized() * (TileSize * 0.75f);
+            Vector2I blockedCell = new Vector2I(
+                Mathf.FloorToInt(aheadWorldPos.X / TileSize),
+                Mathf.FloorToInt(aheadWorldPos.Y / TileSize)
+            );
+
+            Vector2I myCell = new Vector2I(
+                Mathf.FloorToInt(GlobalPosition.X / TileSize),
+                Mathf.FloorToInt(GlobalPosition.Y / TileSize)
+            );
+
+            if (blockedCell != myCell)
+            {
+                GridManager.AddTemporaryBlock(blockedCell, 6.0);
+            }
+            else if (CurrentPath != null && _currentPathIndex < CurrentPath.Count)
+            {
+                GridManager.AddTemporaryBlock(CurrentPath[_currentPathIndex], 6.0);
+            }
+
+            ResetStuckTracker();
+            _pathRefreshTimer = 0;
+            CalculatePathToPlayer();
+        }
+    }
+
     protected bool ResolveCurrentTarget()
     {
-        bool wasTargetingTotem = IsTargetingTotem;
+        Node2D previousTarget = TargetPlayer;
 
         Node2D totem = GetTree().GetFirstNodeInGroup("Totem") as Node2D;
         bool isTotemAlive = IsInstanceValid(totem) && !totem.IsQueuedForDeletion();
@@ -123,13 +186,50 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
 
         if (isTotemAlive)
         {
+            float distToTotemSq = GlobalPosition.DistanceSquaredTo(totem.GlobalPosition);
+            float totemFocusRadiusPx = TotemFocusRangeTiles * TileSize;
+
+            if (distToTotemSq <= totemFocusRadiusPx * totemFocusRadiusPx)
+            {
+                TargetPlayer = totem;
+                IsTargetingTotem = true;
+                return TargetPlayer != previousTarget;
+            }
+        }
+
+        Node2D nearestPlayer = FindNearestPlayer();
+
+        if (isTotemAlive && CanAggroPlayers && nearestPlayer != null)
+        {
+            float distSq = GlobalPosition.DistanceSquaredTo(nearestPlayer.GlobalPosition);
+            float aggroRadiusPx = AggroRangeTiles * TileSize;
+            float leashRadiusPx = LeashRangeTiles * TileSize;
+
+            bool currentlyChasingPlayer = !IsTargetingTotem && IsInstanceValid(previousTarget);
+
+            if (!currentlyChasingPlayer && distSq <= aggroRadiusPx * aggroRadiusPx)
+            {
+                TargetPlayer = nearestPlayer;
+                IsTargetingTotem = false;
+                return TargetPlayer != previousTarget;
+            }
+
+            if (currentlyChasingPlayer && distSq <= leashRadiusPx * leashRadiusPx)
+            {
+                TargetPlayer = nearestPlayer;
+                IsTargetingTotem = false;
+                return TargetPlayer != previousTarget;
+            }
+        }
+
+        if (isTotemAlive)
+        {
             TargetPlayer = totem;
             IsTargetingTotem = true;
-            return !wasTargetingTotem;
+            return TargetPlayer != previousTarget;
         }
 
         IsTargetingTotem = false;
-        Node2D nearestPlayer = FindNearestPlayer();
 
         if (nearestPlayer != null)
         {
@@ -144,36 +244,36 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
             TargetPlayer = null;
         }
 
-        return wasTargetingTotem;
+        return TargetPlayer != previousTarget;
     }
 
     private Node2D FindNearestPlayer()
-{
-    var players = GetTree().GetNodesInGroup("Player");
-    if (players.Count == 0)
     {
-        players = GetTree().GetNodesInGroup("players");
-        if (players.Count == 0) players = GetTree().GetNodesInGroup("player");
-    }
-
-    Node2D closest = null;
-    float minDistanceSq = float.MaxValue;
-
-    foreach (Node node in players)
-    {
-        if (node is Node2D playerNode && IsInstanceValid(playerNode) && !playerNode.IsQueuedForDeletion())
+        var players = GetTree().GetNodesInGroup("Player");
+        if (players.Count == 0)
         {
-            float distSq = GlobalPosition.DistanceSquaredTo(playerNode.GlobalPosition);
-            if (distSq < minDistanceSq)
+            players = GetTree().GetNodesInGroup("players");
+            if (players.Count == 0) players = GetTree().GetNodesInGroup("player");
+        }
+
+        Node2D closest = null;
+        float minDistanceSq = float.MaxValue;
+
+        foreach (Node node in players)
+        {
+            if (node is Node2D playerNode && IsInstanceValid(playerNode) && !playerNode.IsQueuedForDeletion())
             {
-                minDistanceSq = distSq;
-                closest = playerNode;
+                float distSq = GlobalPosition.DistanceSquaredTo(playerNode.GlobalPosition);
+                if (distSq < minDistanceSq)
+                {
+                    minDistanceSq = distSq;
+                    closest = playerNode;
+                }
             }
         }
-    }
 
-    return closest;
-}
+        return closest;
+    }
 
     protected void UpdateFacingDirection(Vector2 direction)
     {

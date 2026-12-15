@@ -12,6 +12,7 @@ public partial class PathTester : Node2D
     
     public override void _Ready()
     {
+        ZIndex = 10;
         _aiManager = GetNode<AiGridManager>("../AiGridManager");
 
         //_enemyScene = GD.Load<PackedScene>("res://scenes/Goblins/Goblin_Archer.tscn");
@@ -21,8 +22,6 @@ public partial class PathTester : Node2D
         //_enemyScene = GD.Load<PackedScene>("res://scenes/Enemies/Skeletons/Skeleton_Mage.tscn");
         //_enemyScene = GD.Load<PackedScene>("res://scenes/Enemies/Skeletons/Skeleton_Bowman.tscn");
         //_enemyScene = GD.Load<PackedScene>("res://scenes/Enemies/Angels/Angel_Dark.tscn");
-
-
 
         _playerNode = GetNodeOrNull<Node2D>("../../DummyPlayer");
         
@@ -107,7 +106,7 @@ public partial class PathTester : Node2D
         _currentTestEnemy.GridManager = _aiManager;
         _currentTestEnemy.TargetPlayer = _playerNode;
         _currentTestEnemy.PathRefreshRate = 0.5; 
-        AddChild(_currentTestEnemy);
+        GetTree().CurrentScene.AddChild(_currentTestEnemy);
     }
 
     public override void _Draw()

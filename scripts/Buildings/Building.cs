@@ -95,7 +95,7 @@ public partial class Building : StaticBody2D, IDamageable
         QueueFree();
     }
 
-    public void UpdateGridPenalties(int penaltyValue)
+   public void UpdateGridPenalties(int penaltyValue)
     {
         if (GridManager == null || !GridManager.IsInitialized) return;
 
@@ -110,7 +110,7 @@ public partial class Building : StaticBody2D, IDamageable
             GridManager.SetObstaclePenalty(targetTile, penaltyValue);
         }
     }
-
+    
     public void InitializeCost()
     {
         requiredMaterials.Clear();

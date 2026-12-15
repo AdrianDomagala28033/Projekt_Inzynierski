@@ -23,9 +23,48 @@ public partial class AiGridManager : Node
     private bool _isTestMode = false;
     private bool[,] _testObstacles;
 
+    private Dictionary<Vector2I, double> _temporaryBlockedCells = new Dictionary<Vector2I, double>();
+
     public override void _EnterTree()
     {
         AddToGroup("GridManager");
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_temporaryBlockedCells.Count == 0) return;
+
+        List<Vector2I> expired = null;
+        var keys = new List<Vector2I>(_temporaryBlockedCells.Keys);
+
+        foreach (var cell in keys)
+        {
+            _temporaryBlockedCells[cell] -= delta;
+            if (_temporaryBlockedCells[cell] <= 0)
+            {
+                if (expired == null) expired = new List<Vector2I>();
+                expired.Add(cell);
+            }
+        }
+
+        if (expired != null)
+        {
+            foreach (var cell in expired)
+            {
+                _temporaryBlockedCells.Remove(cell);
+            }
+        }
+    }
+
+    public void AddTemporaryBlock(Vector2I gridPos, double duration = 6.0)
+    {
+        if (gridPos.X < 0 || gridPos.X >= _width || gridPos.Y < 0 || gridPos.Y >= _height)
+            return;
+
+        if (ObstaclePenalties != null && ObstaclePenalties[gridPos.X, gridPos.Y] > 0)
+            return;
+
+        _temporaryBlockedCells[gridPos] = duration;
     }
 
     public void Initialize(WorldMap map)
@@ -37,6 +76,7 @@ public partial class AiGridManager : Node
         Heatmap = new int[_width, _height];
         OccupiedCells = new bool[_width, _height];
         ObstaclePenalties = new int[_width, _height];
+        _temporaryBlockedCells.Clear();
 
         IsInitialized = true;
         EmitSignal(SignalName.GridInitialized);
@@ -53,6 +93,7 @@ public partial class AiGridManager : Node
         Heatmap = new int[_width, _height];
         OccupiedCells = new bool[_width, _height];
         ObstaclePenalties = new int[_width, _height];
+        _temporaryBlockedCells.Clear();
 
         IsInitialized = true;
         EmitSignal(SignalName.GridInitialized);
@@ -69,6 +110,7 @@ public partial class AiGridManager : Node
             if (penalty > 0)
             {
                 OccupiedCells[gridPos.X, gridPos.Y] = false;
+                _temporaryBlockedCells.Remove(gridPos);
                 if (_isTestMode && _testObstacles != null)
                 {
                     _testObstacles[gridPos.X, gridPos.Y] = false;
@@ -95,6 +137,9 @@ public partial class AiGridManager : Node
     public bool IsCellWalkable(int x, int y)
     {
         if (x < 0 || x >= _width || y < 0 || y >= _height)
+            return false;
+
+        if (_temporaryBlockedCells.ContainsKey(new Vector2I(x, y)))
             return false;
 
         if (_isTestMode)

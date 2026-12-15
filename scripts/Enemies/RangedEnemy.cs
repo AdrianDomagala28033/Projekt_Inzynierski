@@ -26,6 +26,7 @@ public partial class RangedEnemy : EnemyBase
         {
             Velocity = Vector2.Zero;
             MoveAndSlide();
+            ResetStuckTracker();
             return;
         }
 
@@ -34,6 +35,7 @@ public partial class RangedEnemy : EnemyBase
         if (distanceToFinalTarget <= AttackRange)
         {
             Velocity = Vector2.Zero; 
+            ResetStuckTracker();
             if (_attackTimer >= AttackCooldown)
             {
                 UpdateFacingDirection(TargetPlayer.GlobalPosition - GlobalPosition);
@@ -46,6 +48,7 @@ public partial class RangedEnemy : EnemyBase
         if (CurrentPath == null || _currentPathIndex >= CurrentPath.Count)
         {
             Velocity = Vector2.Zero;
+            ResetStuckTracker();
             if (_animatedSprite != null) _animatedSprite.Play("idle_" + _currentFacing);
             return; 
         }
@@ -57,6 +60,7 @@ public partial class RangedEnemy : EnemyBase
         if (distanceToWaypoint < 5.0f)
         {
             _currentPathIndex++;
+            ResetStuckTracker();
         }
         else
         {
@@ -71,6 +75,8 @@ public partial class RangedEnemy : EnemyBase
                 _animatedSprite.Play("run_" + _currentFacing);
                 _animatedSprite.FlipH = (direction.X < -0.1f);
             }
+
+            UpdateStuckDetection(delta, direction);
         }
     }
 

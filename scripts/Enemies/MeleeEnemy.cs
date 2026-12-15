@@ -23,6 +23,7 @@ public partial class MeleeEnemy : EnemyBase
         {
             Velocity = Vector2.Zero;
             MoveAndSlide();
+            ResetStuckTracker();
             return;
         }
 
@@ -31,6 +32,7 @@ public partial class MeleeEnemy : EnemyBase
         if (distanceToFinalTarget <= AttackRange)
         {
             Velocity = Vector2.Zero; 
+            ResetStuckTracker();
             if (_attackTimer >= AttackCooldown)
             {
                 UpdateFacingDirection(TargetPlayer.GlobalPosition - GlobalPosition);
@@ -43,6 +45,7 @@ public partial class MeleeEnemy : EnemyBase
         if (IsInstanceValid(_targetedObstacle))
         {
             Velocity = Vector2.Zero;
+            ResetStuckTracker();
             if (_attackTimer >= AttackCooldown)
             {
                 UpdateFacingDirection(((Node2D)_targetedObstacle).GlobalPosition - GlobalPosition);
@@ -59,6 +62,7 @@ public partial class MeleeEnemy : EnemyBase
         if (CurrentPath == null || _currentPathIndex >= CurrentPath.Count)
         {
             Velocity = Vector2.Zero;
+            ResetStuckTracker();
             if (_animatedSprite != null) _animatedSprite.Play("idle_" + _currentFacing);
             return; 
         }
@@ -70,6 +74,7 @@ public partial class MeleeEnemy : EnemyBase
         if (distanceToWaypoint < 5.0f)
         {
             _currentPathIndex++;
+            ResetStuckTracker();
         }
         else
         {
@@ -84,6 +89,8 @@ public partial class MeleeEnemy : EnemyBase
                 _animatedSprite.Play("run_" + _currentFacing);
                 _animatedSprite.FlipH = (direction.X < -0.1f);
             }
+
+            bool hitBreakableWall = false;
 
             if (!IsInstanceValid(_targetedObstacle))
             {
@@ -109,7 +116,9 @@ public partial class MeleeEnemy : EnemyBase
                         if (CurrentPath != null && (CurrentPath.Contains(wallGridPos) || wallGridPos == myGridPos))
                         {
                             _targetedObstacle = collider;
+                            hitBreakableWall = true;
                             Velocity = Vector2.Zero;
+                            ResetStuckTracker();
                             
                             if (_attackTimer >= AttackCooldown)
                             {
@@ -122,24 +131,29 @@ public partial class MeleeEnemy : EnemyBase
                     }
                 }
             }
+
+            if (!hitBreakableWall)
+            {
+                UpdateStuckDetection(delta, direction);
+            }
         }
     }
 
     protected virtual async void PerformAttackOn(Node target)
-{
-    _isAttacking = true;
-    
-    if (_animatedSprite != null)
     {
-        _animatedSprite.Play("attack_" + _currentFacing); 
-    }
+        _isAttacking = true;
+        
+        if (_animatedSprite != null)
+        {
+            _animatedSprite.Play("attack_" + _currentFacing); 
+        }
 
-    if (target.HasMethod("TakeDamage"))
-    {
-        target.Call("TakeDamage", AttackDamage, this);
-    }
+        if (target.HasMethod("TakeDamage"))
+        {
+            target.Call("TakeDamage", AttackDamage, this);
+        }
 
-    await ToSignal(GetTree().CreateTimer(0.4f), SceneTreeTimer.SignalName.Timeout);
-    _isAttacking = false;
-}
+        await ToSignal(GetTree().CreateTimer(0.4f), SceneTreeTimer.SignalName.Timeout);
+        _isAttacking = false;
+    }
 }

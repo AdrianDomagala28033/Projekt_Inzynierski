@@ -39,6 +39,7 @@
 [ext_resource type="Resource" uid="uid://brntvc43p14q" path="res://resources/enemies/Special/angel_white.tres" id="30_t7jr0"]
 [ext_resource type="Resource" uid="uid://bmjqfcbyr32y7" path="res://resources/enemies/Special/angel_dark.tres" id="31_fs3wk"]
 [ext_resource type="Script" uid="uid://dw1kujfc4y57o" path="res://scripts/Waves/WaveHud.cs" id="38_4bqk4"]
+[ext_resource type="PackedScene" uid="uid://djkvcfn2cj1ig" path="res://scenes/Buildings/PlayerSpawn/Warehouse.tscn" id="40_yjj2v"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_u2spj"]
 texture = ExtResource("2_46v5p")
@@ -124,6 +125,8 @@ sources/6 = SubResource("TileSetAtlasSource_hmuj2")
 sources/7 = SubResource("TileSetAtlasSource_dp4p2")
 
 [node name="AiTestGround" type="Node2D" unique_id=983518518]
+y_sort_enabled = true
+position = Vector2(32, -16)
 script = ExtResource("1_oh7mr")
 
 [node name="GroundLayer" type="TileMapLayer" parent="." unique_id=1521880283]
@@ -147,7 +150,7 @@ EnemyPool = Array[ExtResource("8_1ecjd")]([ExtResource("9_4bqk4"), ExtResource("
 SpawnPoints = []
 
 [node name="StoneWall" parent="." unique_id=1054323037 instance=ExtResource("7_rbo2e")]
-position = Vector2(840, 408)
+position = Vector2(864, 392)
 
 [node name="AnimatedSprite2D" parent="StoneWall" index="0" unique_id=1769233361]
 animation = &"vertical_left"
@@ -223,9 +226,6 @@ animation = &"corner_bottom_right"
 
 [node name="VolcanicWall7" parent="." unique_id=527543598 instance=ExtResource("8_i6a8j")]
 position = Vector2(968, 424)
-
-[node name="AnimatedSprite2D" parent="VolcanicWall7" index="0" unique_id=1769233361]
-animation = &"corner_bottom_left"
 
 [node name="VolcanicWall8" parent="." unique_id=547365063 instance=ExtResource("8_i6a8j")]
 position = Vector2(968, 408)
@@ -319,13 +319,13 @@ animation = &"vertical_left"
 
 [node name="ArcherTower" parent="." unique_id=1476660522 instance=ExtResource("11_46v5p")]
 y_sort_enabled = true
-position = Vector2(264, 160)
+position = Vector2(272, 192)
 
 [node name="WitchTower" parent="." unique_id=474387470 instance=ExtResource("12_c13po")]
-position = Vector2(296, 352)
+position = Vector2(352, 544)
 
 [node name="Totem" parent="." unique_id=900901452 instance=ExtResource("13_unnps")]
-position = Vector2(360, 168)
+position = Vector2(152, 320)
 
 [node name="SpawnPoint1" type="Marker2D" parent="." unique_id=571739059 groups=["EnemySpawn"]]
 position = Vector2(96, 96)
@@ -366,13 +366,16 @@ position = Vector2(392, 360)
 position = Vector2(376, 360)
 
 [node name="WitchTower2" parent="." unique_id=1288139508 instance=ExtResource("12_c13po")]
-position = Vector2(248, 224)
+position = Vector2(96, 544)
 
 [node name="WitchTower3" parent="." unique_id=179015749 instance=ExtResource("12_c13po")]
-position = Vector2(576, 184)
+position = Vector2(608, 173)
 
 [node name="ArcherTower2" parent="." unique_id=987952081 instance=ExtResource("11_46v5p")]
-position = Vector2(352, 96)
+position = Vector2(400, 128)
+
+[node name="Warehouse" parent="." unique_id=1231190895 instance=ExtResource("40_yjj2v")]
+position = Vector2(112, 181)
 
 [editable path="StoneWall"]
 [editable path="StoneWall2"]

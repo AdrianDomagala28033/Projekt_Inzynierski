@@ -121,7 +121,7 @@ buildingCosts = Array[ExtResource("2_qhwpi")]([SubResource("Resource_duuis"), Su
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1769233361]
 sprite_frames = SubResource("SpriteFrames_wxvp1")
-animation = &"vertical_right"
+animation = &"corner_bottom_left"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1083109595]
 shape = SubResource("RectangleShape2D_mtxbc")
