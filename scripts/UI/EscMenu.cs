@@ -27,13 +27,19 @@ public partial class EscMenu : PanelContainer
     public void OnLeaveButtonPressed()
     {
         GetTree().Paused = false;
-        Multiplayer.MultiplayerPeer = null; 
+        if (Multiplayer.MultiplayerPeer != null && Multiplayer.IsServer())
+            connectionManager.Rpc(nameof(ConnectionManager.ForceDisconnectClientRpc));
 
-        connectionManager.ClearNetworkState();
-        var signaling = GetNode<Signaling>("/root/Signaling");
-        signaling.EndConnection();
-        
-        connectionManager.ChangeScene("res://scenes/menu/MenuController.tscn");
+        var signaling = GetNodeOrNull<Signaling>("/root/Signaling");
+        signaling?.EndConnection();
+
+        var connManager = GetNodeOrNull<ConnectionManager>("/root/ConnectionManager");
+        connManager?.ClearNetworkState();
+
+        if (connManager != null)
+            connManager.ChangeScene("res://scenes/menu/MenuController.tscn");
+        else
+            GetTree().ChangeSceneToFile("res://scenes/menu/MenuController.tscn");
     }
 
 }

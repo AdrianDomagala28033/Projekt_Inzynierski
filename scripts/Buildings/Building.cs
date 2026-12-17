@@ -16,6 +16,7 @@ public partial class Building : StaticBody2D, IDamageable
     public Dictionary<MaterialType, int> requiredMaterials = new Dictionary<MaterialType, int>();
     
     public AiGridManager GridManager; 
+    private const int PenaltyMultiplier = 50;
 
     public override void _Ready()
     {
@@ -40,7 +41,7 @@ public partial class Building : StaticBody2D, IDamageable
         {
             if (GridManager.IsInitialized)
             {
-                UpdateGridPenalties(CurrentHealth);
+                UpdateGridPenalties(Mathf.Max(0, CurrentHealth) * PenaltyMultiplier);
             }
             else
             {
@@ -54,7 +55,7 @@ public partial class Building : StaticBody2D, IDamageable
         if (GridManager != null)
         {
             GridManager.GridInitialized -= OnBuildingGridInitialized;
-            UpdateGridPenalties(CurrentHealth);
+            UpdateGridPenalties(Mathf.Max(0, CurrentHealth) * PenaltyMultiplier);
         }
     }
 
@@ -69,22 +70,29 @@ public partial class Building : StaticBody2D, IDamageable
 
     public virtual void TakeDamage(int amount, Node2D attacker = null)
     {
+        if (!Multiplayer.IsServer()) return;
         CurrentHealth -= amount;
         GD.Print($"[{Name}] Otrzymał {amount} obrażeń. Zostało: {CurrentHealth}/{MaxHealth} HP.");
 
         if (GridManager != null)
         {
-            UpdateGridPenalties(Mathf.Max(0, CurrentHealth));
+            UpdateGridPenalties(Mathf.Max(0, CurrentHealth) * PenaltyMultiplier);
         }
 
         if (CurrentHealth <= 0)
         {
             Die();
+            if (IsInGroup("Totem"))
+            {
+                var gameManager = GetTree().GetFirstNodeInGroup("GameManager") as GameManager;
+                gameManager.NotifyTotemDestroyed();
+            }
         }
     }
 
     protected virtual void Die()
     {
+        if (!Multiplayer.IsServer()) return;
         GD.Print($"[{Name}] Zniszczony!");
         
         if (GridManager != null)
@@ -110,7 +118,7 @@ public partial class Building : StaticBody2D, IDamageable
             GridManager.SetObstaclePenalty(targetTile, penaltyValue);
         }
     }
-
+    
     public void InitializeCost()
     {
         requiredMaterials.Clear();

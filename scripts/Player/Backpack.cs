@@ -46,6 +46,7 @@ public partial class Backpack : Node
         MaterialType material = (MaterialType)materialId;
         playerInventory[material] = newVal;
         GD.Print($"Zaktualizowano {material}: masz teraz {playerInventory[material]} sztuk");
+        OnItemsQuantityChanged?.Invoke();
     }
     public int SumItems()
     {

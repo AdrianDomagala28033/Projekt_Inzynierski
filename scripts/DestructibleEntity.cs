@@ -29,7 +29,7 @@ public partial class DestructibleEntity : Node2D
         var player = GetNode<Player>($"/root/Main/PlayersManager/PlayersContainer/{senderId}");
         float distance = GlobalPosition.DistanceTo(player.GlobalPosition);
         if(distance >= 30) return;
-        Rpc(nameof(PlayHitEffectRpc));
+        //Rpc(nameof(PlayHitEffectRpc));
         switch (materialType)
         {
             case MaterialType.Wood:

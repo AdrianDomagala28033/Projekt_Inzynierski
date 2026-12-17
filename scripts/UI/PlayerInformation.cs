@@ -10,9 +10,17 @@ public partial class PlayerInformation : Control
     {
         healthBar.MaxValue = Player.localPlayer.maxHealth;
         backpackCapacity.Text = $"{Player.localPlayer.backpack.SumItems()}/{Player.localPlayer.backpack.maxBackpackCapacity}";
+        healthBar.Value = Player.localPlayer.CurrentHealth;
 
         Player.localPlayer.backpack.OnItemsQuantityChanged += UpdateItemsCounter;
+        Player.localPlayer.OnHealthChanged += UpdateHealthBar;
     }
+
+    private void UpdateHealthBar(int currentHealth)
+    {
+        healthBar.Value = currentHealth;
+    }
+
 
     public void UpdateItemsCounter()
     {

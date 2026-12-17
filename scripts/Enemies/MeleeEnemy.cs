@@ -13,9 +13,10 @@ public partial class MeleeEnemy : EnemyBase
 
     public override void _PhysicsProcess(double delta)
     {
+        if (!Multiplayer.IsServer()) return;
         base._PhysicsProcess(delta);
 
-        if (_isDead || TargetPlayer == null || GridManager == null) return;
+        if (_isDead || !GodotObject.IsInstanceValid(TargetPlayer) || GridManager == null) return;
 
         _attackTimer += delta;
 
@@ -23,6 +24,7 @@ public partial class MeleeEnemy : EnemyBase
         {
             Velocity = Vector2.Zero;
             MoveAndSlide();
+            ResetStuckTracker();
             return;
         }
 
@@ -31,6 +33,7 @@ public partial class MeleeEnemy : EnemyBase
         if (distanceToFinalTarget <= AttackRange)
         {
             Velocity = Vector2.Zero; 
+            ResetStuckTracker();
             if (_attackTimer >= AttackCooldown)
             {
                 UpdateFacingDirection(TargetPlayer.GlobalPosition - GlobalPosition);
@@ -43,6 +46,7 @@ public partial class MeleeEnemy : EnemyBase
         if (IsInstanceValid(_targetedObstacle))
         {
             Velocity = Vector2.Zero;
+            ResetStuckTracker();
             if (_attackTimer >= AttackCooldown)
             {
                 UpdateFacingDirection(((Node2D)_targetedObstacle).GlobalPosition - GlobalPosition);
@@ -59,7 +63,8 @@ public partial class MeleeEnemy : EnemyBase
         if (CurrentPath == null || _currentPathIndex >= CurrentPath.Count)
         {
             Velocity = Vector2.Zero;
-            if (_animatedSprite != null) _animatedSprite.Play("idle_" + _currentFacing);
+            ResetStuckTracker();
+            if (_animatedSprite != null) SetSyncedAnimation("idle_" + _currentFacing, _animatedSprite.FlipH);
             return; 
         }
         
@@ -70,6 +75,7 @@ public partial class MeleeEnemy : EnemyBase
         if (distanceToWaypoint < 5.0f)
         {
             _currentPathIndex++;
+            ResetStuckTracker();
         }
         else
         {
@@ -81,9 +87,10 @@ public partial class MeleeEnemy : EnemyBase
 
             if (_animatedSprite != null)
             {
-                _animatedSprite.Play("run_" + _currentFacing);
-                _animatedSprite.FlipH = (direction.X < -0.1f);
+                SetSyncedAnimation("run_" + _currentFacing, direction.X < -0.1f);
             }
+
+            bool hitBreakableWall = false;
 
             if (!IsInstanceValid(_targetedObstacle))
             {
@@ -109,7 +116,9 @@ public partial class MeleeEnemy : EnemyBase
                         if (CurrentPath != null && (CurrentPath.Contains(wallGridPos) || wallGridPos == myGridPos))
                         {
                             _targetedObstacle = collider;
+                            hitBreakableWall = true;
                             Velocity = Vector2.Zero;
+                            ResetStuckTracker();
                             
                             if (_attackTimer >= AttackCooldown)
                             {
@@ -122,24 +131,30 @@ public partial class MeleeEnemy : EnemyBase
                     }
                 }
             }
+
+            if (!hitBreakableWall)
+            {
+                UpdateStuckDetection(delta, direction);
+            }
         }
     }
 
     protected virtual async void PerformAttackOn(Node target)
-{
-    _isAttacking = true;
-    
-    if (_animatedSprite != null)
     {
-        _animatedSprite.Play("attack_" + _currentFacing); 
-    }
+        _isAttacking = true;
+        
+        if (_animatedSprite != null)
+        {
+            SetSyncedAnimation("attack_" + _currentFacing, _animatedSprite.FlipH, true);
+        }
 
-    if (target.HasMethod("TakeDamage"))
-    {
-        target.Call("TakeDamage", AttackDamage, this);
-    }
+        if (target.HasMethod("TakeDamage"))
+        {
+            if (!GodotObject.IsInstanceValid(target)) return;
+            target.Call("TakeDamage", AttackDamage, this);
+        }
 
-    await ToSignal(GetTree().CreateTimer(0.4f), SceneTreeTimer.SignalName.Timeout);
-    _isAttacking = false;
-}
+        await ToSignal(GetTree().CreateTimer(0.4f), SceneTreeTimer.SignalName.Timeout);
+        _isAttacking = false;
+    }
 }

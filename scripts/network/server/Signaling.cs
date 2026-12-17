@@ -13,6 +13,8 @@ public partial class Signaling : Node
 	private Dictionary<int, WebRtcPeerConnection> Connections = new Dictionary<int, WebRtcPeerConnection>();
 	public WebRtcMultiplayerPeer RtcPeer = new WebRtcMultiplayerPeer();
 	public int MyId = 1;
+	
+	public event Action OnJoinFailed;
 
 	public override void _Ready()
 	{
@@ -70,6 +72,7 @@ public partial class Signaling : Node
 				{
 					socket.Close();
 					IsConnected = false;
+					OnJoinFailed?.Invoke();
 					GD.Print("Błąd: Zły kod!");
 				}
 				else if((string)data["akcja"] == "oferta")

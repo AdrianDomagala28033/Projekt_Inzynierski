@@ -382,6 +382,17 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_1ptx2"]
 radius = 1.0
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_qjhvr"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:scale")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("AnimatedSprite2D:animation")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
 [node name="Slime_Small_Red" type="CharacterBody2D" unique_id=372240059]
 script = ExtResource("1_hjstp")
 AttackDamage = 6
@@ -397,3 +408,6 @@ animation = &"run_side"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1934693462]
 position = Vector2(0, -1)
 shape = SubResource("CircleShape2D_1ptx2")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=455971275]
+replication_config = SubResource("SceneReplicationConfig_qjhvr")

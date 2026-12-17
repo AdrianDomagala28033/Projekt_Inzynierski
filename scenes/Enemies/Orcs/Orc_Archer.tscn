@@ -541,6 +541,17 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_4py7l"]
 radius = 4.0
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_ri8qt"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:scale")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("AnimatedSprite2D:animation")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
 [node name="Orc_Archer" type="CharacterBody2D" unique_id=1767139549]
 script = ExtResource("1_jrqc5")
 AttackDamage = 18
@@ -557,3 +568,6 @@ animation = &"idle_down"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1006184257]
 position = Vector2(-1, -5)
 shape = SubResource("CircleShape2D_4py7l")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1536226776]
+replication_config = SubResource("SceneReplicationConfig_ri8qt")

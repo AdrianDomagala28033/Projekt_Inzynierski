@@ -4,6 +4,18 @@
 [ext_resource type="Texture2D" uid="uid://cn38ld7hsiq1l" path="res://assets/buildingsAssets/Turrets/Witch_Tower.png" id="1_m5av6"]
 [ext_resource type="Texture2D" uid="uid://catcjvaj2k0ut" path="res://assets/buildingsAssets/Turrets/Witch.png" id="2_m5av6"]
 [ext_resource type="PackedScene" uid="uid://cc1ccpvehcxfe" path="res://scenes/Bolts/MagicBolt.tscn" id="2_tba7l"]
+[ext_resource type="Script" uid="uid://dastof4vi888h" path="res://scripts/Buildings/MaterialCost.cs" id="3_eux7h"]
+
+[sub_resource type="Resource" id="Resource_7xv2t"]
+script = ExtResource("3_eux7h")
+amount = 60
+metadata/_custom_type_script = "uid://dastof4vi888h"
+
+[sub_resource type="Resource" id="Resource_wfo36"]
+script = ExtResource("3_eux7h")
+material = 1
+amount = 40
+metadata/_custom_type_script = "uid://dastof4vi888h"
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tba7l"]
 size = Vector2(64, 50)
@@ -212,6 +224,8 @@ z_index = 1
 y_sort_enabled = true
 script = ExtResource("1_2eye7")
 ProjectileScene = ExtResource("2_tba7l")
+ThreatPenalty = 500
+buildingCosts = Array[ExtResource("3_eux7h")]([SubResource("Resource_7xv2t"), SubResource("Resource_wfo36")])
 OccupiedTilesOffsets = PackedVector2Array(-1, -1, -1, -2, -2, -1, -2, -2, 0, -1, 0, -2, 1, -1, 1, -2)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1448009589]

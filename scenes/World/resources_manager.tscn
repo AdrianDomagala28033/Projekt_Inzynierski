@@ -6,5 +6,5 @@
 y_sort_enabled = true
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=1628686367]
-_spawnable_scenes = PackedStringArray("uid://71cckw7hkbfs", "uid://biotqgtuns0y7")
+_spawnable_scenes = PackedStringArray("uid://71cckw7hkbfs", "uid://biotqgtuns0y7", "uid://cjrm5dsl0xmw6", "uid://dkxewawe1hpoe", "uid://828daol25eq7", "uid://b40bfyj5tftjk", "uid://bk6twvpp1gwkl", "uid://djjmpn8v537vb", "uid://cks4temg1fvt1", "uid://duofcrgg7l7tr", "uid://djekfva12x0uu", "uid://biotqgtuns0y7", "uid://cu2i1a8ny8a25", "uid://c8761w1ccq4fe", "uid://bqfhi23wbvagq", "uid://blevvcunsww2e", "uid://bklqhlanaoiws", "uid://by1pmpgvvlc6q", "uid://bro4yq7sk1a5q", "uid://c0y548pji3jrk", "uid://s45grqndligx")
 spawn_path = NodePath("../ResourcesContainer")
