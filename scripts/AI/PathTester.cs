@@ -47,7 +47,7 @@ public partial class PathTester : Node2D
                 
                 building.UpdateGridPenalties(calculatedPenalty);
                 
-                GD.Print($"[PathTester] Zarejestrowano strukturę {building.Name} z karą {calculatedPenalty}");
+                //GD.Print($"[PathTester] Zarejestrowano strukturę {building.Name} z karą {calculatedPenalty}");
             }
         }
     }

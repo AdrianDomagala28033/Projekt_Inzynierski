@@ -224,6 +224,7 @@ z_index = 1
 y_sort_enabled = true
 script = ExtResource("1_2eye7")
 ProjectileScene = ExtResource("2_tba7l")
+ThreatPenalty = 500
 buildingCosts = Array[ExtResource("3_eux7h")]([SubResource("Resource_7xv2t"), SubResource("Resource_wfo36")])
 OccupiedTilesOffsets = PackedVector2Array(-1, -1, -1, -2, -2, -1, -2, -2, 0, -1, 0, -2, 1, -1, 1, -2)
 

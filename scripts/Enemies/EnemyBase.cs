@@ -17,7 +17,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
     [Export] public bool CanAggroPlayers = true;
     [Export] public float AggroRangeTiles = 5.0f;
     [Export] public float LeashRangeTiles = 10.0f;
-    [Export] public float TotemFocusRangeTiles = 3.5f;
+    [Export] public float TotemFocusRangeTiles = 7.0f;
 
     public bool IsTargetingTotem { get; private set; } = false;
     
@@ -65,6 +65,10 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
         if (IsFlying)
         {
             this.CollisionMask = 0;
+        }
+        else
+        {
+            SetCollisionMaskValue(2, true);
         }
 
         ResolveCurrentTarget();
@@ -364,6 +368,8 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
                 _currentPathIndex = 0;
             }
         }
+
+        GD.Print($"[{Name}] Path len={newPath.Count}, penalty={GetPathPenalty(newPath)}, target={TargetPlayer.Name}");
     }
 
     protected int GetPathPenalty(List<Vector2I> path)

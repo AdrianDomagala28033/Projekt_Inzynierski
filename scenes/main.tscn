@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://b0x3oltn6etlv" path="res://scenes/AI/AiSystem.tscn" id="5_o6xl0"]
 [ext_resource type="PackedScene" uid="uid://rb8gttaqhjq2" path="res://scenes/Buildings/BuildingsManager.tscn" id="5_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://l7yf8fqrk3x7" path="res://scenes/Enemies/WaveManager.tscn" id="5_tefeu"]
+[ext_resource type="AudioStream" uid="uid://do28v212fghsf" path="res://assets/musicAssets/GameMusic.mp3" id="8_tipki"]
 
 [node name="Main" type="Node2D" unique_id=1924783958]
 y_sort_enabled = true
@@ -18,7 +19,7 @@ y_sort_enabled = true
 [node name="PlayersManager" parent="." unique_id=2047574068 instance=ExtResource("2_sugp2")]
 
 [node name="WaveManager" parent="." unique_id=1176787801 node_paths=PackedStringArray("GroundLayer", "MapCenter") instance=ExtResource("5_tefeu")]
-TimeBetweenWaves = 180.0
+TimeBetweenWaves = 60.0
 GroundLayer = NodePath("../WorldMap/GroundLayer")
 MapCenter = NodePath("../WorldMap/BaseManager")
 
@@ -28,6 +29,10 @@ y_sort_enabled = true
 [node name="AiSystem" parent="." unique_id=80081562 instance=ExtResource("5_o6xl0")]
 
 [node name="UIManager" parent="." unique_id=760827620 instance=ExtResource("3_sugp2")]
+
+[node name="BackgroundMusic" type="AudioStreamPlayer" parent="." unique_id=1448823126]
+stream = ExtResource("8_tipki")
+autoplay = true
 
 [editable path="WorldMap"]
 [editable path="AiSystem"]

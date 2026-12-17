@@ -9,7 +9,7 @@ public partial class Turret : Building
     [Export] public int Damage = 15; 
 
     [ExportGroup("AI Threat Settings")]
-    [Export] public int ThreatPenalty = 50;
+    [Export] public int ThreatPenalty = 500;
     
     private Area2D _detectionZone;
     private Marker2D _shootPoint;
@@ -114,6 +114,7 @@ public partial class Turret : Building
 
             GridManager.ModifyTurretHeat(centerTile, radiusInTiles, ThreatPenalty, addThreat);
             _isThreatApplied = addThreat;
+            GD.Print($"[{Name}] Zagrożenie wieżyczki ({(addThreat ? "+" : "-")}{ThreatPenalty}) na polu {centerTile}, promień: {radiusInTiles:F1}");
         }
     }
 

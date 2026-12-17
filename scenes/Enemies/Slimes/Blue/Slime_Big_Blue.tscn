@@ -563,11 +563,13 @@ properties/2/spawn = true
 properties/2/replication_mode = 1
 
 [node name="Slime_Big_Blue" type="CharacterBody2D" unique_id=1423488484]
+collision_mask = 3
 script = ExtResource("1_8kktc")
 NextSlimeScene = ExtResource("2_fl5ek")
 AttackDamage = 20
 MaxHealth = 180
 Speed = 40.0
+TotemFocusRangeTiles = 3.5
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=278486631]
 position = Vector2(0, -8)

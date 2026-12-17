@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://4frhvoyqyl2j" path="res://scenes/menu/CharacterCreator.tscn" id="5_10xk2"]
 [ext_resource type="Script" uid="uid://bxn5135jaucyw" path="res://scripts/Menu/MenuCameraPan.cs" id="7_8agck"]
 [ext_resource type="PackedScene" uid="uid://dp166x1ncexjl" path="res://scenes/menu/MenuMapPreview.tscn" id="7_b4e2m"]
+[ext_resource type="AudioStream" uid="uid://bqtnybilno22u" path="res://assets/musicAssets/MenuMusic.mp3" id="8_b4e2m"]
 
 [node name="MenuController" type="Control" unique_id=60250380]
 layout_mode = 3
@@ -58,3 +59,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1595931372]
+stream = ExtResource("8_b4e2m")
+autoplay = true

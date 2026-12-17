@@ -125,6 +125,8 @@ public partial class AiGridManager : Node
                     _testObstacles[gridPos.X, gridPos.Y] = false;
                 }
             }
+
+            EmitSignal(SignalName.ThreatMapUpdated);
         }
     }
 

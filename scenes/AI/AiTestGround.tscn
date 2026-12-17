@@ -200,9 +200,6 @@ animation = &"corner_top_left"
 [node name="VolcanicWall2" parent="." unique_id=243808079 instance=ExtResource("8_i6a8j")]
 position = Vector2(984, 392)
 
-[node name="AnimatedSprite2D" parent="VolcanicWall2" index="0" unique_id=1769233361]
-animation = &"horizontal"
-
 [node name="VolcanicWall3" parent="." unique_id=1800259581 instance=ExtResource("8_i6a8j")]
 position = Vector2(1000, 408)
 
@@ -214,9 +211,6 @@ animation = &"corner_top_right"
 
 [node name="VolcanicWall5" parent="." unique_id=1360386891 instance=ExtResource("8_i6a8j")]
 position = Vector2(984, 424)
-
-[node name="AnimatedSprite2D" parent="VolcanicWall5" index="0" unique_id=1769233361]
-animation = &"horizontal"
 
 [node name="VolcanicWall6" parent="." unique_id=1995208137 instance=ExtResource("8_i6a8j")]
 position = Vector2(1000, 424)
@@ -318,7 +312,6 @@ position = Vector2(728, 424)
 animation = &"vertical_left"
 
 [node name="ArcherTower" parent="." unique_id=1476660522 instance=ExtResource("11_46v5p")]
-y_sort_enabled = true
 position = Vector2(272, 192)
 
 [node name="WitchTower" parent="." unique_id=474387470 instance=ExtResource("12_c13po")]
