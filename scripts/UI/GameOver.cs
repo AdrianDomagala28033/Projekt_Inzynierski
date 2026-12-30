@@ -30,7 +30,10 @@ public partial class GameOver : Panel
         var deathScreen = GetNodeOrNull<DeathScreen>("/root/Main/UIManager/DeathScreen");
         if(deathScreen != null)
             deathScreen.Visible = false;
-        var waveManager = GetTree().GetFirstNodeInGroup("WaveManager") as WaveManager;
+        if(WaveLabel != null)
+        {
+            WaveLabel.Text = $"Wave number: {gameManager.WaveNumber}";
+        }
         foreach (Node child in StatsTable.GetChildren())
         {
             child.QueueFree();
@@ -41,7 +44,7 @@ public partial class GameOver : Panel
         nameLabel.Text = "Player";
         deathCounter.Text = "Deaths";
         StatsTable.AddChild(nameLabel);
-         StatsTable.AddChild(deathCounter);
+        StatsTable.AddChild(deathCounter);
 
         
         var playersContainer = GetTree().CurrentScene.GetNodeOrNull("PlayersManager/PlayersContainer");
@@ -73,11 +76,14 @@ public partial class GameOver : Panel
 
         var connManager = GetNodeOrNull<ConnectionManager>("/root/ConnectionManager");
         connManager?.ClearNetworkState();
+        
+        gameManager.ResetGameState();
 
         if (connManager != null)
             connManager.ChangeScene("res://scenes/menu/MenuController.tscn");
         else
             GetTree().ChangeSceneToFile("res://scenes/menu/MenuController.tscn");
+
     }
 
 }

@@ -17,7 +17,17 @@ public partial class GameManager : Node
     public override void _Ready()
     {
         AddToGroup("GameManager");
+        ResetGameState();
+    }
+    public void ResetGameState()
+    {
         IsGameInProgress = true;
+        IsTotemDestroyed = false;
+        TotalRock = 0;
+        TotalWood = 0;
+        WaveNumber = 0;
+        WaveCounter = 0;
+
     }
 
     public void AddWood(int amountToAdd)
@@ -64,12 +74,14 @@ public partial class GameManager : Node
             }
         }
         IsGameInProgress = false;
-        Rpc(MethodName.TriggerGameOverRpc);
+        var waveManager = GetTree().GetFirstNodeInGroup("WaveManager") as WaveManager;
+        Rpc(MethodName.TriggerGameOverRpc, waveManager.CurrentWave);
         
     }
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
-    public void TriggerGameOverRpc()
+    public void TriggerGameOverRpc(int finalWave)
     {
+        WaveNumber = finalWave;
         IsGameInProgress = false;
         OnGameOver?.Invoke();
     }

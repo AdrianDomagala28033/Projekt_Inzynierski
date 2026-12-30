@@ -29,6 +29,8 @@ public partial class EscMenu : PanelContainer
         GetTree().Paused = false;
         if (Multiplayer.MultiplayerPeer != null && Multiplayer.IsServer())
             connectionManager.Rpc(nameof(ConnectionManager.ForceDisconnectClientRpc));
+        else
+            connectionManager.RpcId(1, nameof(ConnectionManager.ClientLeavingLobbyRpc));
 
         var signaling = GetNodeOrNull<Signaling>("/root/Signaling");
         signaling?.EndConnection();
@@ -36,10 +38,16 @@ public partial class EscMenu : PanelContainer
         var connManager = GetNodeOrNull<ConnectionManager>("/root/ConnectionManager");
         connManager?.ClearNetworkState();
 
+        
+        var gameManager = GetTree().GetFirstNodeInGroup("GameManager") as GameManager;
+        gameManager?.ResetGameState();
+
         if (connManager != null)
             connManager.ChangeScene("res://scenes/menu/MenuController.tscn");
         else
             GetTree().ChangeSceneToFile("res://scenes/menu/MenuController.tscn");
+
+
     }
 
 }

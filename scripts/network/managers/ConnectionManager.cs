@@ -42,27 +42,25 @@ public partial class ConnectionManager : Node
 
 	private void OnPeerDisconnected(long id)
 	{
-		if(id == 1)
-		{
-			HandleHostDisconnected();
-			return;
-		}
+		if(Multiplayer.IsServer() && id != 1)
+			Rpc(nameof(RemovePlayerRpc), id);
+		
 		var player = PlayerList.Find(p => p.Id == id);
 		PlayerList.Remove(player);
 		OnPlayerListChanged?.Invoke();
 		OnDisconnected?.Invoke(id);
 	}
 
-    private void HandleHostDisconnected()
-    {
-        GetTree().Paused = false;
+	private void HandleHostDisconnected()
+	{
+		GetTree().Paused = false;
 		GetNodeOrNull<LoadingScreen>("/root/LoadingScreen")?.HideLoading();
 		GetNode<Signaling>("/root/Signaling").EndConnection();
 		ClearNetworkState();
 		ChangeScene("res://scenes/menu/MenuController.tscn");
-    }
+	}
 
-    private void OnPeerConnected(long id)
+	private void OnPeerConnected(long id)
 	{
 		if (Multiplayer.IsServer())
 		{
@@ -178,6 +176,24 @@ public partial class ConnectionManager : Node
 	public void ForceDisconnectClientRpc()
 	{
 		HandleHostDisconnected();
+	} 
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = false)]
+	public void ClientLeavingLobbyRpc()
+	{
+		long senderId = Multiplayer.GetRemoteSenderId();
+		if (!Multiplayer.IsServer()) return;
+		Rpc(nameof(RemovePlayerRpc), senderId);
+	}
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+	public void RemovePlayerRpc(long playerId)
+	{
+		var player = PlayerList.Find(p => p.Id == playerId);
+		if(player != null)
+		{
+			PlayerList.Remove(player);
+			OnDisconnected?.Invoke(playerId);
+			OnPlayerListChanged?.Invoke();
+		}
 	}
 #endregion
 }

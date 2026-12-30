@@ -19,9 +19,9 @@ y_sort_enabled = true
 [node name="PlayersManager" parent="." unique_id=2047574068 instance=ExtResource("2_sugp2")]
 
 [node name="WaveManager" parent="." unique_id=1176787801 node_paths=PackedStringArray("GroundLayer", "MapCenter") instance=ExtResource("5_tefeu")]
-TimeBetweenWaves = 60.0
+TimeBetweenWaves = 5.0
 GroundLayer = NodePath("../WorldMap/GroundLayer")
-MapCenter = NodePath("../WorldMap/BaseManager")
+MapCenter = NodePath("../MapCenter")
 
 [node name="BuildingsManager" parent="." unique_id=479070726 instance=ExtResource("5_tbgi4")]
 y_sort_enabled = true
@@ -33,6 +33,9 @@ y_sort_enabled = true
 [node name="BackgroundMusic" type="AudioStreamPlayer" parent="." unique_id=1448823126]
 stream = ExtResource("8_tipki")
 autoplay = true
+
+[node name="MapCenter" type="Marker2D" parent="." unique_id=1076868712]
+position = Vector2(800, 800)
 
 [editable path="WorldMap"]
 [editable path="AiSystem"]

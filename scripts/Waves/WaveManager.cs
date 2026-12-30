@@ -83,9 +83,13 @@ public partial class WaveManager : Node
     {
         CurrentWave++;
         List<EnemyConfig> waveUnits = GenerateWaveComposition(CurrentWave);
+        
+        float angle = (float)GD.RandRange(0, Mathf.Tau);
+        Vector2 preferredPos = MapCenter.GlobalPosition + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * SpawnRadius;
+        GD.Print($"[WaveManager] Szukam spawnu wokół: {preferredPos}");
 
         PhysicsDirectSpaceState2D spaceState2D = GetViewport().FindWorld2D().DirectSpaceState;
-        _currentWaveSpawnOrigin = SpawnLocator.GetFreeSpot(MapCenter.GlobalPosition, spaceState2D, new Vector2(64, 64), GroundLayer);
+        _currentWaveSpawnOrigin = SpawnLocator.GetFreeSpot(preferredPos, spaceState2D, new Vector2(32, 32), GroundLayer);
 
         _spawnQueue.Clear();
         foreach (var unit in waveUnits)
@@ -129,11 +133,6 @@ public partial class WaveManager : Node
         GD.PushWarning();
         return;
     }
-
-    float angle = (float)GD.RandRange(0, Mathf.Tau);
-    Vector2 preferredPos = MapCenter.GlobalPosition + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * SpawnRadius;
-
-    
 
     Node2D enemyInstance = config.EnemyScene.Instantiate<Node2D>();
 

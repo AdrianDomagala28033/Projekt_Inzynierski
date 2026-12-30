@@ -41,3 +41,4 @@ size_flags_vertical = 8
 visible = false
 
 [node name="GameOver" parent="." unique_id=764822633 instance=ExtResource("9_eb6af")]
+visible = false

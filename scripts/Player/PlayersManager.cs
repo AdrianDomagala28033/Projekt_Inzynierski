@@ -23,6 +23,11 @@ public partial class PlayersManager : Node
             }
         
     }
+    public override void _ExitTree()
+    {
+        connectionManager.OnDisconnected -= DeletePlayer;
+    }
+
     public void DeletePlayer(long id)
     {
         GetNodeOrNull<Player>($"PlayersContainer/{id}")?.QueueFree();

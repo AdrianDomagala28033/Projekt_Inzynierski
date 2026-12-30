@@ -335,6 +335,7 @@ public partial class EnemyBase : CharacterBody2D, IDamageable
     protected virtual void CalculatePathToPlayer()
     {
         if (TargetPlayer == null || !IsInstanceValid(TargetPlayer)) return;
+        if (GridManager == null || !IsInstanceValid(GridManager)) return;
 
         Vector2I startGridPos = new Vector2I(Mathf.FloorToInt(GlobalPosition.X / TileSize), Mathf.FloorToInt(GlobalPosition.Y / TileSize));
         Vector2I targetGridPos = new Vector2I(Mathf.FloorToInt(TargetPlayer.GlobalPosition.X / TileSize), Mathf.FloorToInt(TargetPlayer.GlobalPosition.Y / TileSize));
